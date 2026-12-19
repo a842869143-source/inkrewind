@@ -1,0 +1,31 @@
+name: Camera or pairing · 摄像头或配对
+description: Report device compatibility without private connection details
+title: '[Device] '
+body:
+  - type: markdown
+    attributes:
+      value: 'Never include a pairing QR, link, digits or IP address. 请勿上传配对信息、地址或课堂画面。'
+  - type: input
+    id: devices
+    attributes:
+      label: Device types, browsers and release / 设备类型、浏览器和版本
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: First failed step / 在哪一步失败
+      options:
+        - Standalone camera / 本机拍摄
+        - Generate code / 生成二维码
+        - Preview / 手机预览
+        - Compare digits / 核对数字
+        - Video after approval / 确认后接收视频
+        - Other / 其他
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened / 操作与结果
+      description: Mention whether both devices share a Wi-Fi network. Does standalone camera mode work?
+    validations:
+      required: true

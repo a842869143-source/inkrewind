@@ -1,0 +1,37 @@
+name: Missed or extra page · 漏存或误存
+description: Reproduce a turn, wipe or obstruction with invented notes
+title: '[Detection] '
+body:
+  - type: markdown
+    attributes:
+      value: 'Use invented material only. 请勿上传真实学生作业、姓名、视频或配对信息。'
+  - type: input
+    id: environment
+    attributes:
+      label: Device, browser and release / 设备、浏览器和版本
+      placeholder: Chrome on Windows, USB document camera, v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface / 书写介质
+      options:
+        - Paper / 纸张
+        - Whiteboard / 白板
+        - Chalkboard / 黑板
+        - Other / 其他
+  - type: textarea
+    id: steps
+    attributes:
+      label: What changed / 光照、书写、停顿和翻页过程
+      placeholder: Wrote two lines, waited about one second, covered one corner, turned the sheet.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual pages / 期望和实际保存的内容
+      description: Could you rescue the correct frame with Rewind? 时间条能补回来吗？
+    validations:
+      required: true
