@@ -211,6 +211,43 @@ test('projector pins a saved page beside the live scene until the teacher return
   await expect(page.locator('#surface')).toBeVisible();
 });
 
+test('one click compares the latest saved page on a phone and keeps export reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?lang=zh');
+  await expect(page.locator('#pages li')).toHaveCount(1);
+  await expect(page.locator('#sideBySide')).toBeInViewport({ timeout: 1800 });
+  await expect(page.locator('#export')).toBeInViewport();
+  await page.locator('#flip').click();
+  await expect(page.locator('#pages li')).toHaveCount(2);
+  await page.locator('#sideBySide').click();
+  await expect(page.locator('#reviewTitle')).toContainText('2 / 2');
+  await expect(page.locator('#compare')).toHaveAttribute('aria-pressed', 'true');
+  const paper = (id: string) => page.locator(id).boundingBox();
+  const [old, now] = await Promise.all([paper('#review'), paper('#surface')]);
+  expect(old!.y + old!.height).toBeLessThanOrEqual(now!.y);
+  await page.locator('#exitProject').click();
+  await expect(page.locator('#sideBySide')).toBeInViewport();
+  await page.locator('#returnLive').click();
+  await page.locator('#clear').click();
+  await page.locator('#ok').click();
+  await expect(page.locator('#sideBySide')).toBeDisabled();
+});
+
+test('comparing a chosen page respects the teacher’s selection', async ({ page }) => {
+  await page.goto('./?lang=en');
+  await page.locator('#flip').click();
+  await expect(page.locator('#pages li')).toHaveCount(2);
+  await page.locator('#pages button').first().click();
+  await page.locator('#sideBySide').click({ timeout: 1800 });
+  await expect(page.locator('#reviewTitle')).toContainText('1 / 2');
+  await expect(page.locator('#surface')).toBeVisible();
+  await expect(page.locator('#review')).toBeVisible();
+  await page.locator('#returnLive').click();
+  await expect(page.locator('#review')).toBeHidden();
+});
+
 test('a shared classroom computer can end the lesson and clear its rewind frames', async ({
   page,
 }) => {

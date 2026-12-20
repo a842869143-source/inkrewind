@@ -5,19 +5,15 @@ import { canvas } from './capture.ts';
 export function worksheet(index: number, zh: boolean) {
   const paper = canvas(1440, 900);
   const g = paper.getContext('2d')!;
-  const ink = '#203956',
-    blue = '#215ad7',
-    coral = '#db5738',
-    teal = '#078573';
-  g.fillStyle = '#fffef9';
+  const ink = '#173754',
+    blue = '#1d52ad',
+    coral = '#be432a',
+    teal = '#00725e';
+  g.fillStyle = '#fffdf3';
   g.fillRect(0, 0, 1440, 900);
-  g.fillStyle = '#cdd9df';
-  for (let x = 14; x < 1440; x += 31)
-    for (let y = 15; y < 900; y += 31) {
-      g.beginPath();
-      g.arc(x, y, 1.35, 0, 7);
-      g.fill();
-    }
+  g.fillStyle = '#cfdee669';
+  for (let x = 18; x < 1440; x += 39) g.fillRect(x, 0, 1.5, 900);
+  for (let y = 19; y < 900; y += 39) g.fillRect(0, y, 1440, 1.5);
   g.lineJoin = 'round';
   g.lineCap = 'round';
   function shape(d: string, stroke = ink, width = 5, fill = '') {
@@ -52,7 +48,7 @@ export function worksheet(index: number, zh: boolean) {
   const en = ['Right triangles', 'The 3–4–5 triangle', 'A shortcut through the park'];
   const cn = ['直角三角形', '勾股定理 · 例题', '穿过公园的近路'];
   const end = zh ? [505, 598, 694][index] : [615, 717, 955][index];
-  shape('M90 151 Q285 143 ' + end + ' 135', '#ffe478', 38);
+  shape('M90 151 Q285 143 ' + end + ' 135', '#ffe270', 38);
   note((zh ? cn : en)[index], 84, 147, 79, ink, -0.025);
   note(index + 1 + ' / 3', 1222, 125, 48, '#61708b', 0.025);
   if (index === 0) {
@@ -65,8 +61,8 @@ export function worksheet(index: number, zh: boolean) {
     note(zh ? '斜边' : 'hypotenuse', 731, 324, 54, coral);
     note('a² + b² = c²', 731, 534, 92, ink, -0.01, 618);
     shape('M729 571 Q950 552 1255 558', teal, 6);
-    note(zh ? '两条直角边的平方和' : 'The two shorter sides', 747, 690, 48, teal);
-    note(zh ? '等于斜边的平方。' : 'give us the longest one.', 745, 759, 48, teal);
+    note(zh ? '两条直角边的平方和' : 'Square the two legs,', 747, 690, 48, teal);
+    note(zh ? '等于斜边的平方。' : 'then add the squares.', 745, 759, 48, teal);
   } else if (index === 1) {
     // Base vectors (212, 0) and (0, -159). Outward squares have areas 9, 16 and 25.
     g.save();
@@ -82,7 +78,7 @@ export function worksheet(index: number, zh: boolean) {
     note('5²', 361, 309, 72, blue);
     note('3', 233, 416, 40);
     note('4', 307, 454, 41);
-    note('5', 283, 400, 41);
+    note('5', 283, 409, 41);
     g.restore();
     note('3² + 4² = c²', 818, 326, 75, ink, -0.023, 533);
     note('9 + 16 = 25', 834, 460, 73, ink, -0.023, 520);

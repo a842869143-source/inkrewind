@@ -37,8 +37,10 @@ export function jpeg(c: HTMLCanvasElement, quality = 0.88): Promise<Blob> {
 }
 export function thumb(c: HTMLCanvasElement) {
   const preview = canvas(248, Math.round((248 * c.height) / c.width));
-  preview.getContext('2d')!.drawImage(c, 0, 0, preview.width, preview.height);
-  return preview.toDataURL('image/jpeg', 0.78);
+  const pen = preview.getContext('2d')!;
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(c, 0, 0, preview.width, preview.height);
+  return preview.toDataURL('image/jpeg', 0.85);
 }
 
 export async function still(c: HTMLCanvasElement, at: number): Promise<Frame> {

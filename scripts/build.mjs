@@ -25,6 +25,7 @@ for (const file of await readdir('public')) {
   assets.push(file);
 }
 for (const [file, pkg] of Object.entries({
+  'fraunces.woff2': '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2',
   'jakarta.woff2':
     '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
   'kalam.woff2': '@fontsource/kalam/files/kalam-latin-400-normal.woff2',
@@ -32,7 +33,11 @@ for (const [file, pkg] of Object.entries({
   await copyFile('node_modules/' + pkg, dest + file);
   assets.push(file);
 }
-const modules = new Set(['@fontsource/kalam', '@fontsource-variable/plus-jakarta-sans']);
+const modules = new Set([
+  '@fontsource/kalam',
+  '@fontsource-variable/plus-jakarta-sans',
+  '@fontsource-variable/fraunces',
+]);
 for (const s of Object.keys(result.metafile.inputs)) {
   const m = s.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/);
   if (m) modules.add(m[1]);

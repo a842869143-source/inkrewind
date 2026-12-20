@@ -21,6 +21,7 @@ export async function portable() {
   if (/<\/script/i.test(source)) throw new Error('Unsafe inline script boundary');
   const hash = createHash('sha256').update(source).digest('base64');
   const css = (await read('studio.css'))
+    .replaceAll('./fraunces.woff2', await uri('fraunces.woff2', 'font/woff2'))
     .replaceAll('./jakarta.woff2', await uri('jakarta.woff2', 'font/woff2'))
     .replaceAll('./kalam.woff2', await uri('kalam.woff2', 'font/woff2'));
   const policy =

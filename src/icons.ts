@@ -32,7 +32,8 @@ const paths = {
   language: 'M3 5H13M8 3V5M5 8L11 15M11 5Q10 12 3 16M12 21L17 9L22 21M14 17H20',
   light:
     'M12 2V6M4 5L7 8M20 5L17 8M9 17C9 14 6 14 6 11A6 6 0 0 1 18 11C18 14 15 14 15 17ZM10 21H14',
-  code: 'M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21',
+  split: 'M4 4H20Q22 4 22 6V18Q22 20 20 20H4Q2 20 2 18V6Q2 4 4 4M12 4V20',
+  external: 'M6 18L18 6M7 6H18V17',
 };
 export type Icon = keyof typeof paths;
 export const icon = (id: Icon) =>

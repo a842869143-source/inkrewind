@@ -4,20 +4,20 @@ import { icon } from './icons.ts';
 export function studio() {
   el('app').innerHTML = `
 <header>
-<div class="brand"><img src="./icon.svg" width="36" height="36" alt="">InkRewind${zh ? '<span>拾页</span>' : ''}</div>
+<h1 class="brand"><img src="./icon.svg" width="40" height="40" alt="">InkRewind${zh ? '<span>拾页</span>' : ''}</h1>
 <span class="privacy" id="privacy">${icon('lock')}${t('画面留在本机', 'On this device')}</span>
 <nav>
 ${btn('invite', 'share', t('分享工具', 'Share app'), 'ghost')}
 ${btn('help', 'help', t('帮助与快捷键', 'Help & shortcuts'), 'square', true)}
 <button id="language" aria-label="${t('Switch to English', '切换中文')}">${t('EN', '中文')}</button>
-<a class="github" href="${repo}" target="_blank" rel="noopener noreferrer">${icon('code')}GitHub</a>
+<a class="github" href="${repo}" target="_blank" rel="noopener noreferrer">GitHub${icon('external')}</a>
 </nav></header>
 <main>
 <section class="station" aria-label="${t('展台', 'Document camera')}">
 <div class="tools row">
 ${btn('camera', 'camera', t('开摄像头', 'Start camera'), 'primary')}
 ${btn('pair', 'phone', t('连接手机', 'Pair phone'), 'border')}
-${btn('file', 'file', t('导入视频', 'Open video'), 'ghost')}
+${btn('file', 'file', t('导入视频', 'Open video'), 'border')}
 <input hidden type="file" id="videoFile" accept="video/*">
 <div class="spacer"></div>
 ${btn('rotate', 'rotate', t('旋转画面', 'Rotate camera'), 'square', true)}
@@ -31,12 +31,13 @@ ${btn('project', 'expand', t('全屏展台', 'Present'), 'square', true)}
 <canvas id="review" width="1440" height="900" hidden aria-label="${t('回看画面', 'Review')}"></canvas>
 <div id="tag"></div>
 <div id="zoomHint" hidden></div>
-<button id="compare" class="dark-btn" hidden>${icon('stack')}${t('两页同屏', 'Side by side')}</button>
+<button id="compare" class="dark-btn" hidden>${icon('split')}${t('两页同屏', 'Side by side')}</button>
 <button id="projectPrev" class="dark-btn" hidden>${icon('rewind')}${t('上一页', 'Last page')}</button>
 <button id="exitProject" class="square" hidden aria-label="${t('退出全屏', 'Exit presentation')}">${icon('shrink')}</button>
 </div>
 <div class="status row" id="demoRow">
-<span class="sample">${t('示例', 'Demo')}</span><span class="explain">${t('翻页试试，看看上一页去了哪里。', 'Turn the page. We’ll keep this one for you.')}</span>
+<span class="sample">${t('示例讲义', 'Demo')}</span>
+<span class="explain">${t('翻一页，看看上一页存到了哪里。', 'Turn the page to save this one.')}</span>
 ${btn('flip', 'flip', t('翻一页', 'Turn page'), 'demo-btn')}
 </div>
 <div class="status row" id="liveRow" hidden>
@@ -77,13 +78,14 @@ ${btn('unmask', 'undo', t('撤销', 'Undo'), 'ghost')}
 ${btn('remove', 'trash', t('删除这一页', 'Delete page'), 'square', true)}
 </div>
 </section>
-<aside>
-<div class="pages-heading"><h2>${t('已存页面', 'Saved pages')}</h2><span id="count">0</span><div class="spacer"></div>${btn('clear', 'trash', t('清空', 'Clear all'), 'square', true)}</div>
+<aside aria-labelledby="pagesTitle">
+<div class="pages-heading">${icon('stack')}<h2 id="pagesTitle">${t('已存页面', 'Saved pages')}</h2><span id="count">0</span><div class="spacer"></div>${btn('clear', 'trash', t('清空', 'Clear all'), 'square', true)}</div>
 <ol id="pages"></ol>
 <div id="empty">${icon('stack')}<p>${t('翻页或擦除时，上一张稳定的画面会出现在这里。', 'When you turn a page or wipe the board, the last steady view appears here.')}</p></div>
 <div class="export-footer">
-<p id="hint"></p>
+${btn('sideBySide', 'split', t('两页同屏', 'Side by side'), 'border')}
 ${btn('export', 'share', t('导出与分享', 'Export & share'), 'primary')}
+<p id="hint"></p>
 </div>
 </aside>
 </main>

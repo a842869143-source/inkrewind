@@ -1,53 +1,99 @@
-# InkRewind · 拾页
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/#demo">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/mobile-en.webp">
+      <img width="100%" src="docs/assets/hero-en.webp" alt="InkRewind · A document camera with a rewind button. Try the interactive lesson.">
+    </picture>
+  </a>
+</p>
 
-**A document camera with a rewind button.** Turn the page. When someone asks to see the last line again, put it back alongside the live view.
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/#demo"><strong>Live demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html">Offline HTML</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">中文</a>
+</p>
 
-[Try a lesson](https://a842869143-source.github.io/inkrewind/#demo)  ·  [Download the offline HTML](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html)  ·  [简体中文](README.zh-CN.md)  ·  [Sample PDF](https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-en.pdf)
+<p align="center">
+  <strong>Use your phone as a document camera.</strong><br>
+  Show the last page beside the live view, then send the class a PDF.
+</p>
 
-[![The example catches the previous page, shows it beside the current sheet and exports a handout.](docs/assets/rewind.gif)](https://a842869143-source.github.io/inkrewind/#demo)
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/#demo">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/assets/phone-compare-en.png">
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/compare-en.png">
+      <source media="(max-width: 600px)" srcset="docs/assets/touch-en.gif">
+      <img width="100%" src="docs/assets/rewind.gif" alt="InkRewind saves a worked triangle example when the sheet turns. Side by side brings it back next to the new problem.">
+    </picture>
+  </a>
+</p>
 
-## Try it in ten seconds
+<p align="center">
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4">15s video</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-en.pdf">PDF</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/steps-en.jpg">Long JPG</a>
+</p>
 
-1. Open the [interactive example](https://a842869143-source.github.io/inkrewind/#demo) and choose **Turn page**. The example needs no camera permission.
-2. Open the newly saved page. Press **F** and then **B** to compare it with the current page.
-3. Return to the live view. Drag **Rewind** to rescue an earlier frame. Save the frames you want.
+## Try it in two clicks
 
-The demo runs original geometry worksheets through the capture detector. Starting a real lesson switches to a separate page list.
+Open the [sample lesson](https://a842869143-source.github.io/inkrewind/#demo). Choose **Turn page**, then **Side by side**. The 3–4–5 triangle comes back next to the park problem. Select an older thumbnail first to compare a different page.
 
-## Teach with what you have
+The demo uses the same detector as a live lesson. It needs no camera permission and keeps its own set of pages.
 
-| Setup | How to start |
+## Bring it to class
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/#demo"><img width="100%" src="docs/assets/cover-en.png" alt="Scan or tap to try the sample lesson on a phone. The demo needs no sign-in or camera permission."></a>
+</p>
+
+**One phone** · Open [InkRewind](https://a842869143-source.github.io/inkrewind/#demo), tap **Start camera** and steady the phone above your paper. A USB document camera or webcam works on a computer, too.
+
+**Phone and projector** · Put both devices on the same Wi-Fi. On the computer, choose **Pair phone**. Scan the private code with your phone. Check that all six digits match before accepting. Keep both tabs open.
+
+**No internet** · Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive and open it in a current desktop browser. The single file supports a local camera and **Open video**. Use the web edition for phone pairing.
+
+To show a colleague, share the [demo card](docs/assets/cover-en.png) above. It opens the example without any classroom pages or pairing details.
+
+## Keep the steps that matter
+
+1. **Before a turn or wipe**, move your hand away and hold still for a second. Pause again afterward. InkRewind looks for writing that disappears between two steady views.
+2. **If it misses a step**, drag the strip back and choose **Save this frame**. The strip holds up to 20 seconds of stills. A running camera keeps capturing as you look back.
+3. **Save the final page manually.** Select a thumbnail and use **Cover names** to hide private details. Check every page, then choose **Export & share** for a PDF or a long JPG of up to six pages. Both are watermark-free.
+
+**Export before refreshing, switching languages or closing the tab.** Pages live in tab memory. On shared computers, finish with **Stop → End & clear**.
+
+<details>
+<summary><strong>Projector shortcuts</strong></summary>
+
+| Keys | Action |
 | --- | --- |
-| Old phone, no computer | Open the web app on your phone, tap **Start camera**, prop it securely over paper and write. |
-| Projector and phone | Open the web app on the computer. Choose **Pair phone**, scan the temporary QR with your phone, compare the six digits and accept on the computer. Keep both tabs open on the same Wi-Fi. |
-| USB document camera or webcam | Choose **Start camera**. If several inputs are available, select one after allowing camera access. |
-| School computer without Internet | Copy [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) to a USB drive. Open the file in a current desktop browser. No installer. Pairing needs the online version. |
-| Existing lesson recording | Choose **Open video**. The video plays locally, muted, at normal speed. Only formats your browser decodes will work. |
+| <kbd>←</kbd> <kbd>→</kbd> | Step through saved pages and back to live |
+| <kbd>F</kbd> <kbd>B</kbd> | Enter presentation, then toggle side by side |
+| <kbd>R</kbd> <kbd>S</kbd> | Rewind, then save the frame |
+| <kbd>Esc</kbd> | Leave presentation, zoom or review |
 
-Keep the camera still and fill the frame with the sheet or board. Take your hand away and pause for about a second before and after turning or erasing. **Save the last page manually** before you finish. It has no following turn.
+</details>
 
-### What if the camera misses a page?
+<details>
+<summary><strong>What can the camera miss?</strong></summary>
 
-InkRewind watches for a steady view followed by the disappearance of much of its writing. It saves the earlier view. A moving camera, faint pencil, a slow partial wipe, repeated layouts or a hand left on the sheet can fool it. **Rewind** holds up to 20 seconds of recent stills, within a memory budget. Review pauses your view while capture continues. This works even with auto-save off.
+Faint pencil, repeated layouts, a partial wipe or a moving camera can fool the detector. Fill the view with the paper or board. Dense images can shorten the rewind window. Rewind works with auto-save off.
 
-| Key | Action |
-| --- | --- |
-| ← / → | Step through saved pages, then return to live |
-| F / B | Present, then toggle side by side |
-| R / S | Rewind, then save the displayed frame |
-| Esc | Leave presentation, zoom or review |
+**Open video** plays a local recording muted, at normal speed. File support depends on the browser. [How detection works](docs/detection.md)
 
-## Send a handout or share the tool
+</details>
 
-- **Export & share** lets you review the selected pages before creating a PDF or a long JPEG of up to six steps. You can save an individual JPEG, too. The handout has no watermark. A system share sheet appears on supported devices.
-- Select a saved page and choose **Cover names**. Draw opaque rectangles over sensitive details. Each export flattens these rectangles into the pixels. Check **every** selected page. The original stays available in this tab until the session is cleared.
-- **Share app** produces a link and QR to the sample lesson. It contains no learner work or pairing invitation.
+<details>
+<summary><strong>Privacy, pairing and classroom networks</strong></summary>
 
-**Export before closing or refreshing.** Pages live in tab memory. Use **Stop → End & clear** on shared computers. A downloaded file stays wherever you saved it.
+Local camera and video processing run in your browser. InkRewind requests no microphone access. Masks are flattened into exported pixels. The originals remain in session memory until cleared.
 
-Local camera and file mode work without an account. The app does not request microphone access or send lesson media to a processing server. Optional pairing contacts [PeerJS Cloud](https://peerjs.com/client/faq) for signaling. It sees connection metadata. Media travels directly between browsers with no relay configured. School network isolation can prevent pairing. Use a USB camera or standalone phone in that case. [Privacy and limits](docs/privacy.md)
+Optional pairing uses [PeerJS Cloud](https://peerjs.com/client/faq) for signaling. It sees connection metadata, including IP addresses. Video travels directly between browsers, with no media relay configured. School Wi-Fi isolation can block pairing. Try a standalone phone or USB camera in that case. [Data handling and limits](docs/privacy.md)
 
-## Run from source
+</details>
+
+## Run locally
 
 Use Node.js 22.18+ or 24 and npm.
 
@@ -56,14 +102,8 @@ npm ci
 npm start
 ```
 
-Open [localhost:4173/inkrewind/](http://localhost:4173/inkrewind/). `npm run build` produces a static `dist/` site and the self-contained `portable/InkRewind.html`. Serve the site over HTTPS for camera access on another device. A phone cannot use a computer’s localhost URL.
+Open [localhost:4173/inkrewind/](http://localhost:4173/inkrewind/). Running `npm run build` produces the static `dist/` site and the self-contained `portable/InkRewind.html`. Serve over HTTPS for camera access on another device.
 
-```sh
-npm test
-npx playwright install chromium
-npm run check
-```
+[Contribute and test](CONTRIBUTING.md) · [Report a missed page](https://github.com/a842869143-source/inkrewind/issues/new?template=page.yml) · [MIT license](LICENSE)
 
-[How detection works](docs/detection.md)  ·  [Contribute a reproducible example](CONTRIBUTING.md)  ·  [Report a missed page](https://github.com/a842869143-source/inkrewind/issues/new?template=page.yml)  ·  [MIT license](LICENSE)
-
-Please use invented examples when reporting issues. A description of a missed transition is more useful than a photo of student work.
+Please recreate problems with invented examples. Keep student work and private pairing codes out of issues.

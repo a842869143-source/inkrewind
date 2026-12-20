@@ -50,13 +50,13 @@ function renderList() {
   const list = el('pages'),
     book = pages();
   el('count').textContent = String(book.length);
-  btn('compare').disabled = btn('projectPrev').disabled = !book.length;
+  for (const id of ['compare', 'projectPrev', 'sideBySide']) btn(id).disabled = !book.length;
   btn('clear').disabled = !book.length;
   btn('export').disabled = !book.length || (source === 'demo' && busy);
   el('empty').hidden = !!book.length;
   el('hint').textContent =
     source === 'demo'
-      ? t('示例与课堂页面分开保存。', 'Demo pages stay separate from your lesson.')
+      ? t('示例与课堂页面分开保存。', 'Demo pages stay separate.')
       : t('仅本次会话有效，关闭前请导出。', 'Export before closing this tab.');
   const offset = [list.scrollLeft, list.scrollTop];
   list.replaceChildren();
@@ -73,6 +73,15 @@ function renderList() {
     b.setAttribute('aria-current', String(page === selected));
     b.onclick = () => choose(page);
     li.append(b);
+    if (source === 'demo' && book.length === 1) {
+      const note = document.createElement('span');
+      note.className = 'page-note';
+      note.setAttribute('aria-hidden', 'true');
+      note.innerHTML =
+        '<svg viewBox="0 0 64 47" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 38C39 50 12 32 11 5M3 19L11 4L23 18"/></svg>' +
+        t('点讲义就能回看', 'Tap the page to go back');
+      li.append(note);
+    }
     list.append(li);
   });
   list.scrollTo(offset[0], offset[1]);
@@ -135,6 +144,8 @@ function refreshView() {
   surface.hidden = frozen && !comparing;
   review.hidden = !frozen;
   stage.classList.toggle('split', comparing);
+  stage.classList.toggle('demo', source === 'demo' && !frozen);
+  el('pages').classList.toggle('reviewing', frozen);
   btn('compare').setAttribute('aria-pressed', String(comparing));
   el('demoRow').hidden = source !== 'demo' || frozen;
   el('liveRow').hidden = source === 'demo' || frozen;
@@ -178,7 +189,7 @@ function refreshView() {
   } else timeline();
   el('state').textContent =
     source === 'demo'
-      ? t('试试拖动时间条', 'Drag the timeline to rewind')
+      ? t('拖动时间条，找回刚才的画面', 'Drag the strip to rewind')
       : source === 'stopped'
         ? ''
         : session.settled
@@ -239,7 +250,7 @@ btn('rewind').onclick = () =>
 seek.oninput = () => scrub(Number(seek.value));
 auto.onchange = () => {
   el('demoRow').querySelector('.explain')!.textContent = auto.checked
-    ? t('翻页试试，看看上一页去了哪里。', 'Turn the page. We’ll keep this one for you.')
+    ? t('翻一页，看看上一页存到了哪里。', 'Turn the page to save this one.')
     : t('自动保存已关闭，可手动存页。', 'Auto-save is off. Use Save page to keep a still.');
 };
 btn('capture').onclick = () => {
@@ -722,6 +733,11 @@ function previousPage() {
   if (i > 0) choose(pages()[i - 1]);
 }
 btn('projectPrev').onclick = previousPage;
+btn('sideBySide').onclick = () => {
+  if (presenting || !pages().length) return;
+  present();
+  btn('compare').click();
+};
 btn('compare').onclick = () => {
   if (!presenting || !pages().length) return;
   zoom(false);
@@ -825,6 +841,7 @@ btn('help').onclick = () =>
 <ol>
 <li>${t('手机可直接开后置摄像头。将镜头固定，画面尽量填满纸张或白板。请先确认拍摄许可。', 'Start the camera on a phone or computer. Get permission first. Keep it steady with the sheet or board filling the view.')}</li>
 <li>${t('翻页或擦除前后，各停一秒左右，手移出画面。自动检测有时会漏存或多存。', 'Move hands away. Hold still for about a second before and after a turn or wipe. Auto-save can miss a page or add an extra one.')}</li>
+<li>${t('点「两页同屏」对照上一页和当前画面。要对照更早的一页，先点选它。', 'Choose Side by side to compare the last page with the current view. To use an earlier page, select it first.')}</li>
 <li>${t('拖动时间条回看最近约 20 秒，找到需要的画面再补存。画面越大，能回看的时间可能越短。', 'Drag the timeline to recover up to 20 seconds of recent stills. Large frames shorten this window. Save any frame you want to keep.')}</li>
 <li>${t('记得手动存下最后一页。点已存页，用「遮住姓名」框选隐私区域。导出只包括勾选的页面。', 'Save the final page manually. Select a saved page, then Cover names and drag to mask sensitive areas. Export only the pages you check.')}</li>
 </ol>

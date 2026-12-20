@@ -1,6 +1,6 @@
 {
   "name": "inkrewind",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A document camera with instant page rewind, in your browser.",
   "private": true,
   "type": "module",
@@ -19,20 +19,21 @@
     "format": "prettier --write src scripts tests playwright.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@fontsource/kalam": "5.3.1",
+    "pdf-lib": "1.17.1",
     "peerjs": "1.5.5",
-    "qrcode-generator": "2.0.4",
-    "pdf-lib": "1.17.1"
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "esbuild": "0.28.2",
-    "typescript": "7.1.2",
     "@types/node": "26.6.12",
+    "@types/pngjs": "6.0.5",
+    "esbuild": "0.28.2",
     "jsqr": "1.4.0",
     "pngjs": "7.0.0",
-    "@types/pngjs": "6.0.5",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
   }
 }
