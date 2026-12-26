@@ -1,13 +1,16 @@
 // A small stroke icon set, drawn on a 24 × 24 grid.
 const paths = {
+  moon: 'M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.1Z',
+  sun: 'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 2V4M12 20V22M2 12H4M20 12H22M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9',
+  book: 'M12 6Q8.5 3 2 4.8V19Q7.8 17.3 12 20Q16.2 17.3 22 19V4.8Q15.5 3 12 6V20',
   camera:
     'M3 8Q3 6 5 6H7L9 3H15L17 6H19Q21 6 21 8V18Q21 20 19 20H5Q3 20 3 18Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
   phone: 'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2M10 18H14',
-  file: 'M3 8V6Q3 4 5 4H10L12 7H19Q21 7 21 9V18Q21 20 19 20H5Q3 20 3 18ZM10 11L15 14L10 17Z',
+  file: 'M3 6a2 2 0 0 1 2-2H10L12 7H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM10 10.5L14.8 13.5L10 16.5Z',
   rotate: 'M4 11A8 8 0 1 0 7 6L3 9M3 3V9H9',
   expand: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
   shrink: 'M9 3V9H3M21 9H15V3M15 21V15H21M3 15H9V21',
-  lock: 'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
+  lock: 'M5 12Q5 10 7 10H17Q19 10 19 12V19Q19 21 17 21H7Q5 21 5 19ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
   help: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9A3 3 0 1 1 13 11.8Q12 12 12 14M12 17H12.01',
   share: 'M8 9L12 5L16 9M12 5V16M5 12H3V21H21V12H19',
   photo: 'M3 5H21V19H3ZM4 16L8 12L12 16L16 10L21 16M10 9H10.1',
@@ -17,7 +20,7 @@ const paths = {
   play: 'M7 4L20 12L7 20Z',
   pause: 'M8 5V19M16 5V19',
   save: 'M12 8V16M8 12H16M3 7V5Q3 3 5 3H7M17 3H19Q21 3 21 5V7M21 17V19Q21 21 19 21H17M7 21H5Q3 21 3 19V17',
-  stack: 'M7 3H15L20 8V18H7ZM14 3V9H20M3 7V22H15',
+  stack: 'M12 3L22 8L12 13L2 8ZM2 12L12 17L22 12M2 16L12 21L22 16',
   trash: 'M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17',
   close: 'M6 6L18 18M18 6L6 18',
   check: 'M4 12L10 18L20 6',
@@ -37,6 +40,6 @@ const paths = {
 };
 export type Icon = keyof typeof paths;
 export const icon = (id: Icon) =>
-  '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   paths[id] +
   '"/></svg>';

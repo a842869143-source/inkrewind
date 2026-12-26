@@ -35,9 +35,9 @@ export function shareTool() {
   modal(
     t('分享拾页', 'Share InkRewind'),
     `
-    <p>${t('此链接只打开示例讲义，不含你的页面、摄像头或配对信息。', 'This opens the sample lesson. It never includes your pages, camera or pairing invitation.')}</p>
+    <p>${t('扫码或打开链接即可试用示例讲义。你的页面、摄像头画面和配对信息不会被分享。', 'This opens the sample lesson. It never includes your pages, camera or pairing invitation.')}</p>
     <div class="qr" id="shareCode"></div><input readonly id="cleanLink" aria-label="${t('示例链接', 'Demo link')}">
-    <div class="row end"><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a><span class="spacer"></span>
+    <div class="row end share-row"><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a><span class="spacer"></span>
     ${action('copy', 'copy', copy, 'border')}${action('shareLink', 'share', t('分享', 'Share'), 'primary')}</div>`,
   );
   el('shareCode').append(qr(url.href));

@@ -39,7 +39,9 @@
 
 Open the [sample lesson](https://a842869143-source.github.io/inkrewind/#demo). Choose **Turn page**, then **Side by side**. The 3–4–5 triangle comes back next to the park problem. Select an older thumbnail first to compare a different page.
 
-The demo uses the same detector as a live lesson. It needs no camera permission and keeps its own set of pages.
+The demo uses the same detector as a live lesson. It needs no camera permission and keeps its own set of pages. The **Current view** thumbnail in the demo brings you back to the example and is excluded from exports until saved.
+
+Hover over the timeline to preview a moment, or drag to inspect it. The moon button switches to a dark workspace without changing the colors of your lesson or exported pages.
 
 ## Bring it to class
 

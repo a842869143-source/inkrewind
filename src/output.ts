@@ -67,13 +67,17 @@ export function exportPages(book: Page[]) {
     t('导出与分享', 'Export & share'),
     `
     <p>${t('仅导出勾选的已存页。检查姓名和人脸，漏掉最后一页时请先手动存页。', 'Only checked pages are included. Check for names and faces. Save the final page first if needed.')}</p>
+    <div class="choice-heading">
+      <strong>${t('要导出的页面', 'Pages to export')}</strong>
+      <button type="button" id="selectPages" ${pages.length < 2 ? 'hidden' : ''}></button>
+    </div>
     <div id="choices" class="choices"></div>
-    <div class="row formats">
+    <div class="formats" role="radiogroup" aria-label="${t('导出格式', 'File format')}">
       <label><input type="radio" name="format" checked value="pdf"> PDF</label>
-      <label><input type="radio" name="format" value="jpg"> ${t('拼接长图 · 最多 6 页', 'Long image · up to 6 pages')}</label>
+      <label><input type="radio" name="format" value="jpg"> ${t('长图', 'Long JPG')}<small>${t('最多 6 页', 'Up to 6 pages')}</small></label>
     </div>
     <div class="row format-info" id="outStatus" role="status"></div>
-    <div class="row end">
+    <div class="row end download-row">
       ${action('native', 'share', t('分享文件', 'Share file'), 'border')}
       ${action('download', 'download', t('下载', 'Download'), 'primary')}
     </div>
@@ -90,9 +94,10 @@ export function exportPages(book: Page[]) {
   const choices = pages.map((page, index) => {
     const label = document.createElement('label');
     label.innerHTML =
-      '<img alt=""><input type="checkbox" checked><span>' +
+      '<img alt=""><span><input type="checkbox" checked>' +
+      t('第 ', 'Page ') +
       (index + 1) +
-      ' · ' +
+      t(' 页 · ', ' · ') +
       fmt(page.at) +
       '</span>';
     label.querySelector('img')!.src = page.thumb;
@@ -101,9 +106,17 @@ export function exportPages(book: Page[]) {
     box.setAttribute('aria-label', t('第 ', 'Page ') + (index + 1));
     return box;
   });
+  const selectPages = button('selectPages');
+  selectPages.onclick = () => {
+    const all = choices.every((box) => box.checked);
+    for (const box of choices) box.checked = !all;
+    refresh();
+  };
   function refresh() {
     const job = ++generation;
     const chosen = pages.filter((_, i) => choices[i].checked);
+    selectPages.textContent =
+      chosen.length === pages.length ? t('取消全选', 'Deselect all') : t('全选', 'Select all');
     const isPdf =
       dlg.querySelector<HTMLInputElement>('input[name="format"]:checked')!.value === 'pdf';
     ready = undefined;

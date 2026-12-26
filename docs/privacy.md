@@ -6,7 +6,7 @@
 
 | Action | Data and lifetime |
 | --- | --- |
-| Open the web app | The site host receives ordinary website requests. A service worker caches a fixed list of app assets under this site’s scope. A language choice may be stored in local storage. InkRewind has no analytics SDK, account service or application database. |
+| Open the web app | The site host receives ordinary website requests. A service worker caches a fixed list of app assets under this site’s scope. Local storage can remember the language and light or dark appearance. InkRewind has no analytics SDK, account service or application database. |
 | Start camera | Only after the user acts, the browser requests video with audio disabled. An off-screen canvas and in-memory JPEG stills support rewind. The app makes no continuous recording. |
 | Open video | A browser object URL refers to the selected local file. Playback is muted. Only rendered frames enter the rewind and export path. The original file is unaffected. |
 | Review pages | While the source is running it keeps capturing even in review. Rewind can hold an additional fixed set of frames while you scrub. Stopping the source leaves pages and recent stills available for export. Clearing the page list leaves the rewind strip intact. |

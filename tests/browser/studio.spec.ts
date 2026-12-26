@@ -11,10 +11,10 @@ test('the no-permission example catches a page before the flip', async ({ page }
       external.push(new URL(r.url()).origin);
   });
   await page.goto('./');
-  await expect(page.locator('#pages > li')).toHaveCount(1);
+  await expect(page.locator('#saved > li')).toHaveCount(1);
   await page.locator('#flip').click();
-  await expect(page.locator('#pages > li')).toHaveCount(2);
-  await page.locator('#pages button').first().click();
+  await expect(page.locator('#saved > li')).toHaveCount(2);
+  await page.locator('#saved button').first().click();
   await expect(page.locator('#returnLive')).toBeVisible();
   await page.locator('#returnLive').click();
   expect(external).toEqual([]);
@@ -23,33 +23,33 @@ test('the no-permission example catches a page before the flip', async ({ page }
 test('small phones keep capture and timeline on-screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('./?lang=zh');
-  await expect(page.locator('#pages > li')).toHaveCount(1);
+  await expect(page.locator('#saved > li')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await expect(page.locator('#capture')).toBeInViewport();
   await page.locator('#rewind').click();
   await page.locator('#capture').click();
-  await expect(page.locator('#pages > li')).toHaveCount(2);
+  await expect(page.locator('#saved > li')).toHaveCount(2);
 });
 
 test('opening a local camera starts a separate lesson, and stopping keeps saved pages', async ({
   page,
 }) => {
   await page.goto('./');
-  await expect(page.locator('#pages > li')).toHaveCount(1);
+  await expect(page.locator('#saved > li')).toHaveCount(1);
   await page.locator('#camera').click();
   await expect(page.locator('#liveRow')).toBeVisible({ timeout: 3000 });
-  await expect(page.locator('#pages > li')).toHaveCount(0);
+  await expect(page.locator('#saved > li')).toHaveCount(0);
   await page.locator('#capture').click();
-  await expect(page.locator('#pages > li')).toHaveCount(1);
+  await expect(page.locator('#saved > li')).toHaveCount(1);
   await page.locator('#stop').click();
-  await expect(page.locator('#pages > li')).toHaveCount(1);
+  await expect(page.locator('#saved > li')).toHaveCount(1);
   await expect(page.locator('#video')).toHaveJSProperty('srcObject', null);
 });
 
 test('a redacted page exports as a flattened JPEG and a multi-page PDF', async ({ page }) => {
   await page.goto('./');
   await page.locator('#flip').click();
-  await page.locator('#pages button').first().click();
+  await page.locator('#saved button').first().click();
   await page.locator('#redact').click({ timeout: 2500 });
   const r = (await page.locator('#review').boundingBox())!;
   await page.mouse.move(r.x + r.width * 0.1, r.y + r.height * 0.1);
@@ -180,7 +180,7 @@ test('turn a sheet in a locally recorded synthetic video, keep the last complete
   await expect(page.locator('#liveName')).toHaveText('Local video');
   await expect(page.locator('#liveName')).toHaveText('Stopped', { timeout: 11000 });
   await expect(page.locator('#pages li')).toHaveCount(1);
-  await page.locator('#pages button').first().click();
+  await page.locator('#saved button').first().click();
   await expect
     .poll(() =>
       page.locator('#review').evaluate((v: HTMLCanvasElement) => {
@@ -239,7 +239,7 @@ test('comparing a chosen page respects the teacher’s selection', async ({ page
   await page.goto('./?lang=en');
   await page.locator('#flip').click();
   await expect(page.locator('#pages li')).toHaveCount(2);
-  await page.locator('#pages button').first().click();
+  await page.locator('#saved button').first().click();
   await page.locator('#sideBySide').click({ timeout: 1800 });
   await expect(page.locator('#reviewTitle')).toContainText('1 / 2');
   await expect(page.locator('#surface')).toBeVisible();

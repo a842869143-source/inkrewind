@@ -1,5 +1,5 @@
 import { Peer, type DataConnection, type MediaConnection } from 'peerjs';
-import { action, button, el, modal, t, toast } from './ui.ts';
+import { action, button, el, modal, t, initTheme, toast } from './ui.ts';
 import { cleanURL, qr } from './links.ts';
 import { camera, closeTracks, mediaError, stayAwake } from './media.ts';
 
@@ -18,6 +18,23 @@ function device() {
     config: { iceServers: [] },
   });
 }
+// Match the sample lesson. This is a diagram, never a live camera preview.
+const pairingIllustration = `<div class="pair-diagram" aria-hidden="true">
+  <svg viewBox="0 0 328 116" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="36" y="13" width="52" height="90" rx="10" fill="var(--paper)"/>
+    <path d="M56 20h12M54 96h16"/>
+    <path d="M46 70V44l32 26Z" fill="var(--active-bg)"/>
+    <path d="M47 63h6v7" stroke-width="1.5"/>
+    <path d="M105 58h66" stroke-dasharray="1 7"/>
+    <path d="M164 52l7 6-7 6"/>
+    <path d="M122 40q12-12 24 0m-19 5q7-7 14 0m-9 5q2-2 4 0"/>
+    <rect x="192" y="19" width="108" height="72" rx="6" fill="var(--paper)"/>
+    <path d="M182 91h128l-8 7H190Z" fill="var(--paper)"/>
+    <path d="M219 76V34l54 42Z" fill="var(--active-bg)"/>
+    <path d="M220 67h8v8" stroke-width="1.6"/>
+    <path d="M250 39l15 12M66 42l8 6" stroke="#d78c22" stroke-width="4"/>
+  </svg>
+</div>`;
 const privacy = t(
   '仅配对时使用 PeerJS Cloud 交换连接信息，服务能看到 IP 和连接元数据。画面通过 WebRTC 直连，不开麦克风。',
   'Pairing uses PeerJS Cloud for signaling. It sees IP addresses and connection metadata. Video travels directly via WebRTC, without audio.',
@@ -45,7 +62,7 @@ export function receiver(options: HostOptions) {
   const dlg = modal(
     t('用手机当摄像头', 'Use a phone as a camera'),
     `
-    <div id="pairSteps"><p>${t('让手机和电脑连接同一 Wi-Fi。在电脑上生成二维码，再用自己的手机扫码。请勿把配对码投给全班。', 'Connect both devices to the same Wi-Fi. Scan from your own phone. Keep the pairing code off the projector.')}</p>
+    <div id="pairSteps">${pairingIllustration}<p>${t('连接同一 Wi-Fi，用自己的手机扫码。核对两端的 6 位数字，在电脑上确认后才会传送画面。请勿投屏展示配对码。', 'Use the same Wi-Fi and scan with your own phone. Match the six digits and approve on this computer to start video. Keep the code off the projector.')}</p>
     <p>${privacy}</p>
     ${location.protocol === 'http:' ? '<p>' + t('本机开发地址无法跨设备扫码，请使用 HTTPS 部署。', 'A localhost URL cannot be scanned from another device. Deploy to HTTPS first.') + '</p>' : ''}
     <div class="row end">${action('openCode', 'phone', t('生成配对码', 'Create pairing code'), 'primary')}</div></div>
@@ -175,6 +192,7 @@ export function receiver(options: HostOptions) {
 }
 
 export function sender(invitation: string) {
+  initTheme();
   const valid = /^(ir-[a-f0-9]{32})\.([a-f0-9]{32})$/.exec(invitation);
   const app = el('app');
   app.innerHTML = `<section class="sender">
@@ -182,7 +200,7 @@ export function sender(invitation: string) {
     <h2>${t('用这台手机拍摄', 'Use this phone as a camera')}</h2>
     <video id="preview" muted playsinline hidden></video>
     <p role="status" id="connection"></p><strong id="phonePin" class="pin" hidden></strong>
-    <div id="intro"><p>${t('只连接到自己电脑上的二维码。两端核对数字，电脑确认后才会发送画面。', 'Use a code from your own computer. Compare the digits. Video waits for computer approval.')}</p><p>${privacy}</p></div>
+    <div id="intro">${pairingIllustration}<p>${t('只扫描自己电脑上的配对码。核对两端的 6 位数字，在电脑上确认后才会发送画面。', 'Use a code from your own computer. Compare the digits. Video waits for computer approval.')}</p><p>${privacy}</p></div>
     ${action('connect', 'camera', t('预览并配对', 'Preview & pair'), 'primary')}
     ${action('shutter', 'save', t('在电脑存页', 'Save on computer'), 'primary')}
     ${action('disconnect', 'stop', t('断开连接', 'Disconnect'), 'border')}

@@ -9,6 +9,7 @@ import {
   t,
   zh,
   initLanguage,
+  initTheme,
   toast,
   confirmAction,
   label,
@@ -17,13 +18,15 @@ import {
 } from './ui.ts';
 import { camera, closeTracks, mediaError, stayAwake } from './media.ts';
 import { studio } from './studio.ts';
+import { filmstrip } from './filmstrip.ts';
 
 studio();
 initLanguage();
+initTheme();
+btn('compare').hidden = btn('exitProject').hidden = true;
 const surface = el<HTMLCanvasElement>('surface'),
   review = el<HTMLCanvasElement>('review');
-const seek = input('seek'),
-  film = el<HTMLCanvasElement>('film');
+const seek = input('seek');
 const auto = input('auto');
 const books = { demo: [] as Page[], lesson: [] as Page[] };
 let source: 'demo' | 'camera' | 'phone' | 'file' | 'stopped' = 'demo';
@@ -39,6 +42,7 @@ let busy = false,
 let demoSheets: HTMLCanvasElement[] = [];
 const pages = () => (source === 'demo' ? books.demo : books.lesson);
 const frames = () => (pinned.length ? pinned : session.reel.frames);
+const strip = filmstrip(frames);
 const kindText = (kind: Page['kind']) =>
   kind === 'auto'
     ? t('自动', 'Auto')
@@ -47,19 +51,26 @@ const kindText = (kind: Page['kind']) =>
       : t('补存', 'Rewind');
 
 function renderList() {
+  clearNotice();
   const list = el('pages'),
+    saved = el('saved'),
     book = pages();
-  el('count').textContent = String(book.length);
+  const demo = source === 'demo';
+  el('pagesTitle').textContent = demo ? t('页面', 'Pages') : t('已存页面', 'Saved pages');
+  el('count').textContent = demo
+    ? t('已存 ' + book.length, book.length + ' saved')
+    : String(book.length);
   for (const id of ['compare', 'projectPrev', 'sideBySide']) btn(id).disabled = !book.length;
   btn('clear').disabled = !book.length;
   btn('export').disabled = !book.length || (source === 'demo' && busy);
+  list.hidden = !book.length;
   el('empty').hidden = !!book.length;
   el('hint').textContent =
     source === 'demo'
       ? t('示例与课堂页面分开保存。', 'Demo pages stay separate.')
       : t('仅本次会话有效，关闭前请导出。', 'Export before closing this tab.');
   const offset = [list.scrollLeft, list.scrollTop];
-  list.replaceChildren();
+  saved.replaceChildren();
   book.forEach((page, index) => {
     const li = document.createElement('li'),
       b = document.createElement('button');
@@ -73,18 +84,36 @@ function renderList() {
     b.setAttribute('aria-current', String(page === selected));
     b.onclick = () => choose(page);
     li.append(b);
-    if (source === 'demo' && book.length === 1) {
-      const note = document.createElement('span');
-      note.className = 'page-note';
-      note.setAttribute('aria-hidden', 'true');
-      note.innerHTML =
-        '<svg viewBox="0 0 64 47" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 38C39 50 12 32 11 5M3 19L11 4L23 18"/></svg>' +
-        t('点讲义就能回看', 'Tap the page to go back');
-      li.append(note);
-    }
-    list.append(li);
+    saved.append(li);
   });
+  // Only demo pages have a "now" thumbnail. Never expose a student's live
+  // camera feed next to a cropped or masked page in the review tray.
+  const current = btn('current');
+  const latest = session.reel.frames.at(-1);
+  current.hidden = !demo || busy || !latest || book.some((p) => p.image === latest.image);
+  list.classList.toggle('compact', book.length + Number(!current.hidden) >= 3);
+  if (!current.hidden && latest) {
+    current.querySelector('img')!.src = latest.thumb;
+    current.disabled = !browsing;
+    current.setAttribute('aria-current', String(!browsing));
+  } else current.querySelector('img')!.removeAttribute('src');
   list.scrollTo(offset[0], offset[1]);
+}
+
+let noticeTimer = 0;
+function announceSave(kind: Page['kind']) {
+  const message =
+    kind === 'auto' ? t('上一页已存下', 'Previous page saved') : t('页面已保存', 'Page saved');
+  const notice = el('savedNotice');
+  notice.textContent = message;
+  el('count').hidden = true;
+  clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(clearNotice, 2100);
+}
+function clearNotice() {
+  clearTimeout(noticeTimer);
+  el('count').hidden = false;
+  el('savedNotice').textContent = '';
 }
 
 function archive(frame: Frame, kind: Page['kind']) {
@@ -104,8 +133,9 @@ function archive(frame: Frame, kind: Page['kind']) {
     list.scrollTop = list.scrollHeight;
     list.scrollLeft = list.scrollWidth;
   }
-  if (kind === 'auto') toast(t('上一页已存下', 'Previous page saved'));
-  else toast(t('页面已保存', 'Page saved'));
+  if (source === 'demo' && busy) return;
+  el('saved').lastElementChild?.classList.add('added');
+  announceSave(kind);
 }
 
 function timeline() {
@@ -114,30 +144,12 @@ function timeline() {
     seek.max = String(Math.max(0, reel.length - 1));
     seek.value = seek.max;
     el('rangeLabel').textContent =
-      reel.length > 1 ? Math.ceil((reel.at(-1)!.at - reel[0].at) / 1000) + t(' 秒', ' s') : '—';
+      reel.length > 1
+        ? Number(((reel.at(-1)!.at - reel[0].at) / 1000).toFixed(1)) + t(' 秒', ' s')
+        : '—';
   }
   btn('rewind').disabled = seek.disabled = reel.length < 2;
-  drawFilm();
-}
-let lastFilm = -Infinity;
-function drawFilm(force = false) {
-  if (!force && performance.now() - lastFilm < 800 && source !== 'demo') return;
-  lastFilm = performance.now();
-  const reel = frames(),
-    ctx = film.getContext('2d')!;
-  const n = window.innerWidth < 600 ? 6 : 14;
-  const seq = lastFilm;
-  ctx.clearRect(0, 0, film.width, film.height);
-  if (!reel.length) return;
-  for (let i = 0; i < n; i++) {
-    const row = reel[Math.round((i * (reel.length - 1)) / (n - 1))];
-    const img = new Image();
-    img.onload = () => {
-      if (lastFilm === seq)
-        ctx.drawImage(img, (i * film.width) / n, 0, film.width / n - 3, film.height);
-    };
-    img.src = row.thumb;
-  }
+  strip.draw(source === 'demo');
 }
 function refreshView() {
   const frozen = !!browsing;
@@ -145,7 +157,29 @@ function refreshView() {
   review.hidden = !frozen;
   stage.classList.toggle('split', comparing);
   stage.classList.toggle('demo', source === 'demo' && !frozen);
-  el('pages').classList.toggle('reviewing', frozen);
+  if (source === 'demo') {
+    el('folio').textContent = demoIndex + 1 + ' / 3';
+    surface.setAttribute(
+      'aria-label',
+      [
+        t(
+          '直角三角形，两条直角边的平方和等于斜边的平方。',
+          'In a right triangle the squares of the two legs add up to the square of the hypotenuse.',
+        ),
+        t(
+          '边长为 3、4、5 的直角三角形，三个正方形的面积分别为 9、16 和 25。',
+          'A 3–4–5 triangle with a square on each side. The areas are 9, 16 and 25.',
+        ),
+        t(
+          '公园长 12 米、宽 5 米，对角线长 13 米，比沿边走短 4 米。',
+          'The diagonal across a 12 by 5 meter park is 13 meters, saving 4 meters.',
+        ),
+      ][demoIndex],
+    );
+  }
+  workspace.dataset.view = frozen ? 'review' : source;
+  if (frozen || !frames().length) strip.dismiss();
+  el('app').classList.toggle('lesson', source !== 'demo');
   btn('compare').setAttribute('aria-pressed', String(comparing));
   el('demoRow').hidden = source !== 'demo' || frozen;
   el('liveRow').hidden = source === 'demo' || frozen;
@@ -166,36 +200,46 @@ function refreshView() {
   el('tag').dataset.live = String(!frozen && source !== 'stopped' && source !== 'demo');
   btn('rotate').hidden = source === 'demo' || source === 'stopped' || frozen;
   btn('prev').hidden = btn('next').hidden = !selected;
-  btn('capture').disabled = !browsing && !session.reel.frames.length;
-  btn('capture').querySelector('span')!.textContent = browsing
-    ? t('补存这一帧', 'Save this frame')
-    : t('存下此页', 'Save page');
-  btn('returnLive').querySelector('span')!.textContent =
+  btn('capture').disabled =
+    !browsing && (!session.reel.frames.length || (source === 'demo' && busy));
+  const saveLabel = browsing ? t('补存这一帧', 'Save this frame') : t('存下此页', 'Save page');
+  const backLabel =
     source === 'demo'
       ? t('返回示例', 'Back to demo')
       : source === 'stopped'
         ? t('返回', 'Back')
         : t('回到实时', 'Back to live');
+  if (btn('capture').title !== saveLabel) label('capture', 'save', saveLabel);
+  if (btn('returnLive').title !== backLabel) label('returnLive', 'back', backLabel);
   if (selected) {
     const i = pages().indexOf(selected);
     btn('prev').disabled = i <= 0;
     btn('next').disabled = i === pages().length - 1;
     btn('unmask').disabled = !selected.masks.length;
+    el('savedCaption').textContent = t('已存第 ' + (i + 1) + ' 页', 'Saved page ' + (i + 1));
     el('reviewTitle').textContent = i + 1 + ' / ' + pages().length + '  ·  ' + fmt(selected.at);
   } else if (browsing) {
     el('reviewTitle').textContent = t('回看  ', 'Rewind  ') + fmt(browsing.at);
+    strip.point();
     el('rangeLabel').textContent =
       '−' + ((pinned.at(-1)!.at - browsing.at) / 1000).toFixed(1) + 's';
   } else timeline();
   el('state').textContent =
     source === 'demo'
-      ? t('拖动时间条，找回刚才的画面', 'Drag the strip to rewind')
+      ? browsing
+        ? t('拖动时间条选择画面', 'Drag to choose a frame')
+        : auto.checked
+          ? t('拖动时间条回看', 'Drag to rewind')
+          : t('自动保存已关闭', 'Auto-save is off')
       : source === 'stopped'
         ? ''
         : session.settled
           ? t('画面稳定', 'Steady')
           : t('等待稳定', 'Waiting for stillness');
-  el('pages')
+  el('stillLive').hidden = !(frozen && running() && !comparing);
+  btn('current').disabled = !frozen;
+  btn('current').setAttribute('aria-current', String(!frozen));
+  el('saved')
     .querySelectorAll('button')
     .forEach((n, i) => n.setAttribute('aria-current', String(pages()[i] === selected)));
 }
@@ -240,19 +284,15 @@ function resume() {
   selected = browsing = undefined;
   pinned = [];
   refreshView();
-  drawFilm(true);
+  strip.draw(true);
 }
 btn('prev').onclick = () => choose(pages()[pages().indexOf(selected!) - 1]);
 btn('next').onclick = () => choose(pages()[pages().indexOf(selected!) + 1]);
-btn('returnLive').onclick = resume;
+btn('returnLive').onclick = btn('current').onclick = resume;
 btn('rewind').onclick = () =>
   scrub(Math.max(0, (browsing ? Number(seek.value) : frames().length - 1) - 5));
 seek.oninput = () => scrub(Number(seek.value));
-auto.onchange = () => {
-  el('demoRow').querySelector('.explain')!.textContent = auto.checked
-    ? t('翻一页，看看上一页存到了哪里。', 'Turn the page to save this one.')
-    : t('自动保存已关闭，可手动存页。', 'Auto-save is off. Use Save page to keep a still.');
-};
+auto.onchange = refreshView;
 btn('capture').onclick = () => {
   const frame = browsing || session.reel.frames.at(-1);
   if (frame) archive(frame, browsing ? 'rewind' : 'manual');
@@ -287,7 +327,7 @@ function paintDemo(c: HTMLCanvasElement) {
 async function feedDemo(c: HTMLCanvasElement, count: number) {
   const local = session;
   paintDemo(c);
-  const frame = await still(c, demoTime);
+  const frame = await still(c, demoTime, 500);
   if (local !== session) return;
   const sample = readSample(c, session.small, demoTime);
   for (let i = 0; i < count; i++) {
@@ -302,7 +342,11 @@ async function startExample() {
   btn('export').disabled = true;
   renderList();
   refreshView();
-  await document.fonts.load('60px Kalam').catch(() => {});
+  await Promise.all(
+    ['60px Kalam', '650 62px Fraunces', '600 24px Jakarta'].map((font) =>
+      document.fonts.load(font).catch(() => {}),
+    ),
+  );
   if (source !== 'demo') return;
   demoSheets = [0, 1, 2].map((i) => worksheet(i, zh));
   await feedDemo(demoSheets[0], 12);
@@ -319,7 +363,8 @@ async function startExample() {
 btn('flip').onclick = async () => {
   if (busy || source !== 'demo') return;
   busy = btn('flip').disabled = true;
-  btn('export').disabled = true;
+  btn('export').disabled = btn('capture').disabled = true;
+  const before = pages().length;
   const next = (demoIndex + 1) % 3,
     local = session;
   for (const f of [0.18, 0.43, 0.7, 0.94]) {
@@ -331,9 +376,17 @@ btn('flip').onclick = async () => {
   if (local !== session) return;
   demoIndex = next;
   await feedDemo(demoSheets[demoIndex], 10);
+  if (local !== session) return;
   busy = btn('flip').disabled = false;
   renderList();
   refreshView();
+  if (pages().length > before) {
+    const list = el('pages');
+    list.scrollTop = list.scrollHeight;
+    list.scrollLeft = list.scrollWidth;
+    el('saved').lastElementChild?.classList.add('added');
+    announceSave('auto');
+  }
 };
 const video = el<HTMLVideoElement>('video');
 const cameraPicker = el<HTMLSelectElement>('cameras');
@@ -455,6 +508,7 @@ async function begin(
   const serial = ++requestSerial;
   detach();
   source = kind;
+  surface.setAttribute('aria-label', t('实时画面', 'Live view'));
   rotation = 0;
   session = new Session();
   connectionEnd = disconnect;
@@ -578,7 +632,7 @@ btn('rotate').onclick = () => {
   session = new Session();
   lastStill = -Infinity;
   refreshView();
-  drawFilm(true);
+  strip.draw(true);
 };
 window.addEventListener('pagehide', () => {
   if (running()) stop();
@@ -620,7 +674,7 @@ async function updateMask(p: Page) {
   }
   const next = await flattened(p);
   if (pages().includes(p)) {
-    p.thumb = thumb(next);
+    p.thumb = thumb(next, source === 'demo' ? 500 : 248);
     renderList();
   }
 }
@@ -845,7 +899,13 @@ btn('help').onclick = () =>
 <li>${t('拖动时间条回看最近约 20 秒，找到需要的画面再补存。画面越大，能回看的时间可能越短。', 'Drag the timeline to recover up to 20 seconds of recent stills. Large frames shorten this window. Save any frame you want to keep.')}</li>
 <li>${t('记得手动存下最后一页。点已存页，用「遮住姓名」框选隐私区域。导出只包括勾选的页面。', 'Save the final page manually. Select a saved page, then Cover names and drag to mask sensitive areas. Export only the pages you check.')}</li>
 </ol>
-<p><kbd>←</kbd> <kbd>→</kbd> ${t('翻看已存页及返回实时', 'Step through pages and return to live')}<br><kbd>S</kbd> ${t('存页', 'Save')}　<kbd>R</kbd> ${t('回看', 'Rewind')}　<kbd>F</kbd> ${t('投屏全屏', 'Present')}　<kbd>B</kbd> ${t('全屏时两页同屏', 'Side by side in presentation')}</p>
+<div class="keys">
+<span><kbd>←</kbd> <kbd>→</kbd> ${t('翻看已存页及返回实时', 'Browse pages and return to live')}</span>
+<span><kbd>S</kbd> ${t('存页', 'Save page')}</span>
+<span><kbd>R</kbd> ${t('回看', 'Rewind')}</span>
+<span><kbd>F</kbd> ${t('全屏展示', 'Present')}</span>
+<span><kbd>B</kbd> ${t('全屏时两页同屏', 'Compare in presentation')}</span>
+</div>
 <p>${t('页面仅存在本标签的内存里。导出后请关闭标签。离线缓存只存应用资源。手机配对需联网。', 'Pages live in this tab’s memory. Export before closing. The offline cache stores app files only. Phone pairing requires a network.')}</p>
 <p><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a>　<a href="${noticeLink}" target="_blank" rel="noopener">${t('开源许可', 'Licenses')}</a></p>`,
   );

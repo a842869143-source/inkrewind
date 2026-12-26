@@ -1,22 +1,21 @@
 import { canvas } from './capture.ts';
 
-// Three original worksheets. They double as repeatable image fixtures, with
-// different distributions of writing for the same detector used in class.
+// Three original, printable geometry notes. They feed the classroom detector
+// just like a camera does. A square on a side of length n has n × n cells.
+const ink = '#172f49',
+  blue = '#2355af',
+  jade = '#07786c',
+  orange = '#bc522c';
+const body = 'Jakarta, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+const title = 'Fraunces, "Noto Serif SC", "Songti SC", "STSong", serif';
+
 export function worksheet(index: number, zh: boolean) {
   const paper = canvas(1440, 900);
   const g = paper.getContext('2d')!;
-  const ink = '#173754',
-    blue = '#1d52ad',
-    coral = '#be432a',
-    teal = '#00725e';
-  g.fillStyle = '#fffdf3';
-  g.fillRect(0, 0, 1440, 900);
-  g.fillStyle = '#cfdee669';
-  for (let x = 18; x < 1440; x += 39) g.fillRect(x, 0, 1.5, 900);
-  for (let y = 19; y < 900; y += 39) g.fillRect(0, y, 1440, 1.5);
   g.lineJoin = 'round';
   g.lineCap = 'round';
-  function shape(d: string, stroke = ink, width = 5, fill = '') {
+  const lang = (cn: string, en: string) => (zh ? cn : en);
+  function shape(d: string, stroke = ink, width = 4, fill = '') {
     const path = new Path2D(d);
     if (fill) {
       g.fillStyle = fill;
@@ -28,109 +27,251 @@ export function worksheet(index: number, zh: boolean) {
       g.stroke(path);
     }
   }
-  function note(
-    text: string,
+  function text(
+    str: string,
     x: number,
     y: number,
-    size = 52,
-    color = ink,
-    tilt = -0.02,
-    max = 1300,
+    size: number,
+    style: {
+      color?: string;
+      weight?: number;
+      font?: string;
+      max?: number;
+      align?: CanvasTextAlign;
+    } = {},
   ) {
+    const { color = ink, weight = 500, font = body, max = 1280, align = 'left' } = style;
     g.save();
-    g.translate(x, y);
-    g.rotate(tilt);
-    g.font = size + 'px Kalam,"KaiTi","STKaiti",serif';
     g.fillStyle = color;
-    g.fillText(text, 0, 0, max);
+    g.textAlign = align;
+    g.font = weight + ' ' + size + 'px ' + font;
+    g.fillText(str, x, y, max);
     g.restore();
   }
-  const en = ['Right triangles', 'The 3–4–5 triangle', 'A shortcut through the park'];
-  const cn = ['直角三角形', '勾股定理 · 例题', '穿过公园的近路'];
-  const end = zh ? [505, 598, 694][index] : [615, 717, 955][index];
-  shape('M90 151 Q285 143 ' + end + ' 135', '#ffe270', 38);
-  note((zh ? cn : en)[index], 84, 147, 79, ink, -0.025);
-  note(index + 1 + ' / 3', 1222, 125, 48, '#61708b', 0.025);
-  if (index === 0) {
-    shape('M175 664 Q176 445 177 272 Q370 437 652 666 Q430 660 175 664 Z', blue, 7, '#e5f0fd');
-    shape('M176 618 L220 618 L220 664', blue);
-    note('a', 100, 508, 78);
-    note('b', 384, 759, 78);
-    note('c', 448, 454, 80, coral);
-    shape('M692 308 Q534 260 477 372 M475 324 L477 372 L516 345', coral, 5);
-    note(zh ? '斜边' : 'hypotenuse', 731, 324, 54, coral);
-    note('a² + b² = c²', 731, 534, 92, ink, -0.01, 618);
-    shape('M729 571 Q950 552 1255 558', teal, 6);
-    note(zh ? '两条直角边的平方和' : 'Square the two legs,', 747, 690, 48, teal);
-    note(zh ? '等于斜边的平方。' : 'then add the squares.', 745, 759, 48, teal);
-  } else if (index === 1) {
-    // Base vectors (212, 0) and (0, -159). Outward squares have areas 9, 16 and 25.
+  function pen(str: string, x: number, y: number, size: number, color = ink, max = 620) {
     g.save();
-    g.translate(73, 96);
-    g.scale(1.065, 1.065);
-    shape('M215 463 L214 304 L55 303 L56 462 Z', teal, 5, '#cdf1de');
-    shape('M215 463 L427 463 L428 675 L216 676 Z', coral, 5, '#ffe0ce');
-    shape('M214 304 L427 463 L586 251 L373 92 Z', blue, 5, '#d8e7ff');
-    shape('M215 463 L214 304 L427 463 Z', ink, 5, '#fffdf7');
-    shape('M215 438 L241 438 L241 463', ink, 4);
-    note('3²', 98, 413, 68, teal);
-    note('4²', 288, 601, 68, coral);
-    note('5²', 361, 309, 72, blue);
-    note('3', 233, 416, 40);
-    note('4', 307, 454, 41);
-    note('5', 283, 409, 41);
+    g.translate(x, y);
+    g.rotate(-0.023);
+    text(str, 0, 0, size, {
+      color,
+      weight: 400,
+      max,
+      align: 'center',
+      font: 'Kalam, "Kaiti SC", KaiTi, "Noto Serif SC", serif',
+    });
     g.restore();
-    note('3² + 4² = c²', 818, 326, 75, ink, -0.023, 533);
-    note('9 + 16 = 25', 834, 460, 73, ink, -0.023, 520);
-    shape('M796 520 Q1014 496 1270 505', blue, 4);
-    shape('M895 670 Q1008 647 1168 653', '#ffe580', 60);
-    note('c = 5', 911, 674, 97, blue);
-    shape('M1224 618 Q1233 626 1244 648 L1293 574', teal, 11);
-    note(
-      zh ? '取正值，因为 c 表示长度。' : 'A length is positive.',
-      801,
-      807,
-      48,
-      teal,
-      -0.02,
-      568,
-    );
-  } else {
-    shape('M131 294 L748 288 L751 681 L133 684 Z', '#559871', 5, '#e4f3d9');
-    g.setLineDash([15, 17]);
-    shape('M157 317 L725 660', blue, 8);
-    g.setLineDash([]);
-    shape('M157 316 L157 661 L725 660', coral, 7);
-    for (const [x, y] of [
-      [157, 316],
-      [725, 660],
-    ]) {
+  }
+  function dot(x: number, y: number, r: number, fill: string) {
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = fill;
+    g.fill();
+  }
+  function marker(x: number, y: number, w: number, color: string) {
+    g.save();
+    g.translate(x, y);
+    shape(`M0 -12 Q${w * 0.4} -22 ${w} -20 l-12 50 Q${w * 0.6} 23 -8 36 Z`, '', 0, color);
+    shape(`M-2 29 Q${w * 0.45} 16 ${w} 21`, color, 7);
+    g.restore();
+  }
+  // The paper detail is baked into each page, not drawn over live or saved work.
+  g.fillStyle = '#fffefa';
+  g.fillRect(0, 0, paper.width, paper.height);
+  g.fillStyle = '#e3eaf0';
+  for (let y = 17; y < 900; y += 32) for (let x = 16; x < 1440; x += 32) g.fillRect(x, y, 2, 2);
+  const titles = [
+    lang('直角三角形', 'Right triangles'),
+    lang('勾股定理', 'The Pythagorean theorem'),
+    lang('穿过公园的近路', 'A shortcut through the park'),
+  ];
+  const questions = [
+    lang(
+      '找出斜边，看看三条边之间有什么关系。',
+      'Which side is the longest? How are the three lengths related?',
+    ),
+    lang(
+      '两条直角边分别长 3 和 4，斜边有多长？',
+      'The legs measure 3 and 4. How long is the hypotenuse?',
+    ),
+    lang(
+      '公园长 12 米、宽 5 米。从 A 到 B 走对角线有多远？',
+      'The park measures 12 m by 5 m. How far is the diagonal from A to B?',
+    ),
+  ];
+  text(titles[index], 78, index === 0 ? 137 : 111, zh ? 68 : 63, {
+    font: title,
+    weight: 680,
+    max: 1080,
+  });
+  if (index !== 0) text(questions[index], 81, 179, zh ? 37 : 33, { color: '#455d73', max: 1280 });
+  text(lang('几何笔记', 'Geometry'), 1230, 98, 29, { weight: 580, color: jade, align: 'right' });
+  shape('M1260 67V103', '#c0cecd', 2);
+  text('0' + (index + 1), 1360, 103, 48, { weight: 600, color: jade, font: title, align: 'right' });
+
+  // Each tile set has its own local coordinate system, so even the diagonal
+  // square uses exact, equally-sized cells, with no perspective distortion.
+  function tiles(
+    x: number,
+    y: number,
+    n: number,
+    angle: number,
+    fill: string,
+    stroke: string,
+    label: string,
+  ) {
+    const size = n * 58;
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.fillStyle = fill;
+    g.fillRect(0, 0, size, size);
+    g.strokeStyle = stroke;
+    g.globalAlpha = 0.35;
+    g.lineWidth = 2.3;
+    for (let i = 1; i < n; i++) {
       g.beginPath();
-      g.arc(x, y, 14, 0, Math.PI * 2);
-      g.fillStyle = blue;
-      g.fill();
+      g.moveTo(58 * i, 0);
+      g.lineTo(58 * i, size);
+      g.moveTo(0, 58 * i);
+      g.lineTo(size, 58 * i);
+      g.stroke();
     }
+    g.globalAlpha = 1;
+    g.lineWidth = 5;
+    g.strokeRect(0, 0, size, size);
+    g.translate(size / 2, size / 2);
+    g.rotate(-angle);
+    g.font = '600 65px Fraunces';
+    g.textAlign = 'center';
+    g.lineWidth = 13;
+    g.strokeStyle = fill;
+    g.strokeText(label, 0, 22);
+    g.fillStyle = stroke;
+    g.fillText(label, 0, 22);
+    g.restore();
+  }
+  function answer(str: string, note: string) {
+    marker(891, 643, 300, '#ffdf77c9');
+    pen(str, 1040, 651, 101, blue, 290);
+    shape('M1220 609q18 13 28 35q19-43 58-76', jade, 10);
+    text(note, 1076, 777, zh ? 36 : 32, { align: 'center', color: jade, max: 548, weight: 580 });
+  }
+  if (index === 0) {
+    g.save();
+    g.translate(637, -18);
+    shape('M173 705V315L693 705Z', ink, 6, '#d6e7ff');
+    shape('M173 315L693 705', blue, 8);
+    shape('M173 657H221V705', jade, 5, '#bde9d9');
+    shape('M173 705V315M173 705H693', ink, 6);
     for (const [x, y] of [
-      [514, 366],
-      [625, 395],
-      [292, 542],
-      [675, 497],
+      [173, 315],
+      [173, 705],
+      [693, 705],
+    ])
+      dot(x, y, 9, ink);
+    pen('a', 114, 532, 76, jade);
+    pen('b', 439, 685, 72, orange);
+    pen('c', 478, 495, 83, blue);
+    pen(lang('斜边', 'Hypotenuse'), 635, 308, 43, blue, 274);
+    shape('M594 331Q518 337 495 416M487 379L495 416L530 395', blue, 5);
+    g.restore();
+    g.save();
+    g.translate(-692, -72);
+    text(lang('勾股定理', 'Pythagorean theorem'), 1062, 326, zh ? 47 : 39, {
+      align: 'center',
+      font: title,
+      weight: 620,
+      max: 550,
+    });
+    marker(783, 483, 571, '#bfe9d7a8');
+    pen('a² + b² = c²', 1065, 492, 96, ink, 566);
+    text(lang('两条直角边的平方和', 'The squares of the two legs'), 1062, 670, zh ? 40 : 34, {
+      color: '#455d73',
+      align: 'center',
+      max: 550,
+    });
+    text(lang('等于斜边的平方。', 'add up to the square of c.'), 1062, 739, zh ? 40 : 34, {
+      color: '#455d73',
+      align: 'center',
+      max: 550,
+    });
+    g.restore();
+    shape('M83 744H1352', '#c7d6dc', 2);
+    text(questions[0], 83, 825, zh ? 40 : 37, { weight: 570, color: jade, max: 1260 });
+  } else if (index === 1) {
+    // Leg lengths are 3 × 58 and 4 × 58. The normal to (232,174) is (174,-232).
+    tiles(142, 437, 3, 0, '#b4e7d8', jade, '3²');
+    tiles(316, 611, 4, 0, '#ffdac1', orange, '4²');
+    tiles(490, 205, 5, Math.atan2(3, 4), '#c3d8ff', blue, '5²');
+    shape('M316 611V437L548 611Z', ink, 5.5, '#fffefa');
+    shape('M316 581H346V611', ink, 4);
+    pen('3', 344, 559, 41, jade);
+    pen('4', 427, 601, 42, orange);
+    pen('c', 411, 545, 48, blue);
+    pen('3² + 4² = c²', 1060, 344, 83, ink, 555);
+    pen('9 + 16 = 25', 1060, 482, 82, ink, 538);
+    shape('M822 526Q1029 509 1297 520', '#88a2bc', 3);
+    answer('c = 5', lang('长度为正，取正平方根。', 'Take the positive square root.'));
+  } else {
+    const x = 735,
+      y = 367,
+      w = 600,
+      h = 250;
+    // A scaled 12 × 5 rectangle and a dashed diagonal connect A and B.
+    g.save();
+    g.translate(x, y);
+    shape('M0 0H600V250H0Z', '#498574', 4, '#ddf4df');
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, w, h);
+    g.clip();
+    shape('M-15 203Q81 223 162 113T331 -5M470 -35Q366 66 365 94T217 282', '#fffefa', 18);
+    shape('M420 -10Q493 105 617 92L620 -10Z', '', 0, '#b1dfea');
+    g.restore();
+    for (const [px, py, r] of [
+      [92, 143, 28],
+      [119, 172, 22],
+      [350, 35, 23],
+      [373, 58, 16],
+      [365, 198, 22],
+      [521, 129, 19],
+      [221, 207, 15],
     ]) {
-      g.save();
-      g.translate(x, y);
-      shape('M0 5 L0 34', '#6f7257', 6);
-      shape('M0 -40 L-24 4 L-15 4 L-35 25 L31 25 L16 4 L23 4 Z', teal, 4, '#a1d9af');
-      g.restore();
+      dot(px + 4, py + 4, r, '#94cdae');
+      dot(px, py, r, '#61ab85');
+      dot(px - r * 0.24, py - r * 0.2, r * 0.67, '#7dc79e');
     }
-    note('12 m', 373, 768, 61, coral);
-    note('5 m', 34, 502, 45, coral);
-    note('d', 366, 430, 65, blue);
-    note('A', 117, 271, 55);
-    note('B', 762, 695, 55);
-    note('d² = 12² + 5²', 850, 380, 69, ink, -0.02, 521);
-    note('= 169', 932, 497, 73);
-    shape('M867 660 Q1140 637 1296 643', '#ffe478', 54);
-    note('d = 13 m', 871, 666, 91, blue, -0.02, 456);
+    shape('M0 0V250H600', orange, 6);
+    shape('M0 218H32V250', orange, 4);
+    g.setLineDash([16, 14]);
+    shape('M0 0L600 250', blue, 7);
+    g.setLineDash([]);
+    for (const [dx, dy] of [
+      [0, 0],
+      [w, h],
+    ]) {
+      dot(dx, dy, 16, blue);
+      dot(dx, dy, 7, 'white');
+    }
+    pen('A', -3, -29, 58);
+    pen('B', 6 + w, h + 64, 58);
+    pen('d', 289, 86, 57, blue);
+    pen('12 m', 300, h + 78, 55);
+    pen('5 m', -74, 149, 46);
+    g.restore();
+    pen('d² = 12² + 5²', 344, 351, 79, ink, 551);
+    pen('= 144 + 25', 371, 472, 72, ink, 498);
+    pen('= 169', 286, 575, 72, ink, 480);
+    marker(126, 702, 392, '#ffdf77bf');
+    pen('d = 13 m', 326, 711, 95, blue, 411);
+    shape('M537 675 q18 13 28 35q19-43 58-76', jade, 10);
+    text(
+      lang('沿边走 17 米，抄近路少走 4 米。', 'The diagonal saves 4 m on a 17 m walk.'),
+      1022,
+      796,
+      zh ? 36 : 32,
+      { align: 'center', color: jade, max: 680, weight: 580 },
+    );
   }
   return paper;
 }

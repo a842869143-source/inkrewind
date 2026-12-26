@@ -35,16 +35,16 @@ export function jpeg(c: HTMLCanvasElement, quality = 0.88): Promise<Blob> {
     ),
   );
 }
-export function thumb(c: HTMLCanvasElement) {
-  const preview = canvas(248, Math.round((248 * c.height) / c.width));
+export function thumb(c: HTMLCanvasElement, width = 248) {
+  const preview = canvas(width, Math.round((width * c.height) / c.width));
   const pen = preview.getContext('2d')!;
   pen.imageSmoothingQuality = 'high';
   pen.drawImage(c, 0, 0, preview.width, preview.height);
   return preview.toDataURL('image/jpeg', 0.85);
 }
 
-export async function still(c: HTMLCanvasElement, at: number): Promise<Frame> {
-  const preview = thumb(c);
+export async function still(c: HTMLCanvasElement, at: number, thumbWidth = 248): Promise<Frame> {
+  const preview = thumb(c, thumbWidth);
   const { width, height } = c;
   const image = await jpeg(c);
   return { image, width, height, at, thumb: preview, bytes: image.size + preview.length * 2 };

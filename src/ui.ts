@@ -63,6 +63,7 @@ export function initLanguage() {
 export function modal(title: string, content: string, onclose?: () => void) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label', title);
+  el('toast').hidden = true;
   dialog.innerHTML =
     '<div class="modal-head"><h2>' +
     title +
@@ -110,4 +111,37 @@ export function confirmAction(
     dialog.close();
     done();
   };
+}
+
+export function initTheme() {
+  let dark = false;
+  try {
+    dark = localStorage.getItem('inkrewind-theme') === 'dark';
+  } catch {}
+  const theme = document.getElementById('theme');
+  function apply() {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#182022' : '#ffffff');
+    if (theme) {
+      label(
+        'theme',
+        dark ? 'sun' : 'moon',
+        dark
+          ? t('切换至浅色模式', 'Switch to light mode')
+          : t('切换至深色模式', 'Switch to dark mode'),
+        true,
+      );
+    }
+  }
+  apply();
+  if (theme)
+    theme.onclick = () => {
+      dark = !dark;
+      apply();
+      try {
+        localStorage.setItem('inkrewind-theme', dark ? 'dark' : 'light');
+      } catch {}
+    };
 }
