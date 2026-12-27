@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="42" viewBox="-3 0 82 42" role="img" aria-label="English">
+  <rect y="3" width="76" height="39" rx="11" fill="#a4c8bc"/>
+  <rect width="76" height="39" rx="11" fill="#dff6ec"/>
+  <g opacity="0" transform="translate(10 11.7) scale(0.62)" color="#10493e"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.6" ry="9.7"/><path d="M2.5 12h19"/></g></g>
+  <text x="38" y="25" fill="#10493e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">English</text>
+</svg>

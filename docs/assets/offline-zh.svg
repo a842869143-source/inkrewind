@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="42" viewBox="-6 0 160 42" role="img" aria-label="下载离线版">
+  <rect y="3" width="148" height="39" rx="11" fill="#064237"/>
+  <rect width="148" height="39" rx="11" fill="#08665a"/>
+  <g opacity="1" transform="translate(18 10.6) scale(0.74)" color="#fbfff8"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"><path d="M12 2.5v12.4m-5.2-5.1L12 15l5.2-5.2M3 15.8v3.4A1.8 1.8 0 0 0 4.8 21h14.4a1.8 1.8 0 0 0 1.8-1.8v-3.4"/></g></g>
+  <text x="86" y="25" fill="#fbfff8" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="600" text-anchor="middle">下载离线版</text>
+</svg>

@@ -1,69 +1,71 @@
 <p align="center">
-  <a href="https://a842869143-source.github.io/inkrewind/#demo">
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="docs/assets/mobile-en-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/assets/mobile-en.webp">
-      <img width="100%" src="docs/assets/hero-en.webp" alt="InkRewind · A document camera with a rewind button. Try the interactive lesson.">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
+      <img width="100%" src="docs/assets/hero-en.webp" alt="InkRewind · A document camera you can rewind. Open the sample lesson.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/inkrewind/#demo"><strong>Live demo</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html">Offline HTML</a> &nbsp;·&nbsp;
-  <a href="README.zh-CN.md">中文</a>
+  One phone. <strong>Two pages at once.</strong>
 </p>
 
 <p align="center">
-  <strong>Use your phone as a document camera.</strong><br>
-  Show the last page beside the live view, then send the class a PDF.
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo"><picture><source media="(max-width: 840px)" srcset="docs/assets/demo-en-mini.svg"><img src="docs/assets/demo-en.svg" alt="Try the demo"></picture></a><a
+  href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html"><picture><source media="(max-width: 840px)" srcset="docs/assets/offline-en-mini.svg"><img src="docs/assets/offline-en.svg" alt="Offline HTML"></picture></a><a
+  href="README.zh-CN.md"><picture><source media="(max-width: 840px)" srcset="docs/assets/lang-en-mini.svg"><img src="docs/assets/lang-en.svg" alt="简体中文"></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/inkrewind/#demo">
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo">
     <picture>
       <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/assets/phone-compare-en.png">
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/compare-en.png">
+      <source media="(max-width: 600px)" type="image/webp" srcset="docs/assets/touch-en.webp">
       <source media="(max-width: 600px)" srcset="docs/assets/touch-en.gif">
-      <img width="100%" src="docs/assets/rewind.gif" alt="InkRewind saves a worked triangle example when the sheet turns. Side by side brings it back next to the new problem.">
+      <source media="(min-width: 601px)" type="image/webp" srcset="docs/assets/rewind.webp">
+      <img width="100%" src="docs/assets/rewind.gif" alt="The 3–4–5 triangle stays on screen beside a new problem about a shortcut through a park. Try the two steps in your browser.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4">15s video</a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-en.pdf">PDF</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4">15 s video</a>&nbsp; ·
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-en.pdf">PDF</a>&nbsp; ·
   <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/steps-en.jpg">Long JPG</a>
 </p>
 
-## Try it in two clicks
-
-Open the [sample lesson](https://a842869143-source.github.io/inkrewind/#demo). Choose **Turn page**, then **Side by side**. The 3–4–5 triangle comes back next to the park problem. Select an older thumbnail first to compare a different page.
-
-The demo uses the same detector as a live lesson. It needs no camera permission and keeps its own set of pages. The **Current view** thumbnail in the demo brings you back to the example and is excluded from exports until saved.
-
-Hover over the timeline to preview a moment, or drag to inspect it. The moon button switches to a dark workspace without changing the colors of your lesson or exported pages.
+In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#demo), click **Turn page**, then **Side by side**. InkRewind puts the 3–4–5 triangle beside the new park problem. The demo needs no camera permission.
 
 ## Bring it to class
 
+**Phone as a document camera.** Open [InkRewind](https://a842869143-source.github.io/inkrewind/?lang=en#demo), tap **Start camera** and steady the phone over your paper. A webcam or USB document camera works on a computer, too.
+
+**Phone and projector.** Connect both devices to the same Wi-Fi. Choose **Pair phone** on the computer. Scan its private code with your phone. Check that the six digits match before accepting, then keep both tabs open.
+
+**Offline.** Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive. Open it in a current desktop browser to use a local camera or **Open video**. Phone pairing requires the web edition.
+
 <p align="center">
-  <a href="https://a842869143-source.github.io/inkrewind/#demo"><img width="100%" src="docs/assets/cover-en.png" alt="Scan or tap to try the sample lesson on a phone. The demo needs no sign-in or camera permission."></a>
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-cover-en.png">
+      <img width="100%" src="docs/assets/cover-en.png" alt="Three pages exported from the sample lesson. Scan the QR code or tap to try InkRewind on your phone.">
+    </picture>
+  </a>
 </p>
 
-**One phone** · Open [InkRewind](https://a842869143-source.github.io/inkrewind/#demo), tap **Start camera** and steady the phone above your paper. A USB document camera or webcam works on a computer, too.
-
-**Phone and projector** · Put both devices on the same Wi-Fi. On the computer, choose **Pair phone**. Scan the private code with your phone. Check that all six digits match before accepting. Keep both tabs open.
-
-**No internet** · Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive and open it in a current desktop browser. The single file supports a local camera and **Open video**. Use the web edition for phone pairing.
-
-To show a colleague, share the [demo card](docs/assets/cover-en.png) above. It opens the example without any classroom pages or pairing details.
+Share this [demo card](docs/assets/cover-en.png) with a colleague. The code opens the public lesson without classroom images or pairing details.
 
 ## Keep the steps that matter
 
-1. **Before a turn or wipe**, move your hand away and hold still for a second. Pause again afterward. InkRewind looks for writing that disappears between two steady views.
-2. **If it misses a step**, drag the strip back and choose **Save this frame**. The strip holds up to 20 seconds of stills. A running camera keeps capturing as you look back.
-3. **Save the final page manually.** Select a thumbnail and use **Cover names** to hide private details. Check every page, then choose **Export & share** for a PDF or a long JPG of up to six pages. Both are watermark-free.
+1. **Before a turn or wipe**, move your hand away. Pause for a second before and after. InkRewind looks for writing that disappears between steady views and saves the earlier one.
+2. **Missed a step?** Hover to preview the last few seconds. Drag back and choose **Save this frame**. Rewind holds up to 20 seconds of stills while the camera keeps running.
+3. **Save the last page manually.** Select a thumbnail to **Cover names**. Check each page, then use **Export & share** for a watermark-free PDF or a long JPG of up to six pages.
 
-**Export before refreshing, switching languages or closing the tab.** Pages live in tab memory. On shared computers, finish with **Stop → End & clear**.
+**Export before you refresh, change language or close the tab.** Pages live in tab memory. On a shared computer, finish with **Stop → End & clear**.
 
 <details>
 <summary><strong>Projector shortcuts</strong></summary>
@@ -82,7 +84,7 @@ To show a colleague, share the [demo card](docs/assets/cover-en.png) above. It o
 
 Faint pencil, repeated layouts, a partial wipe or a moving camera can fool the detector. Fill the view with the paper or board. Dense images can shorten the rewind window. Rewind works with auto-save off.
 
-**Open video** plays a local recording muted, at normal speed. File support depends on the browser. [How detection works](docs/detection.md)
+**Open video** plays a local recording muted, at normal speed. File support depends on the browser.
 
 </details>
 
@@ -95,9 +97,31 @@ Optional pairing uses [PeerJS Cloud](https://peerjs.com/client/faq) for signalin
 
 </details>
 
+<details>
+<summary><strong>How do the sample pages work?</strong></summary>
+
+The demo uses the live detector and keeps separate pages. For a different comparison, select an older thumbnail before choosing **Side by side**. **Current view** returns to the example. Save that view first to include it in exports.
+
+The moon button switches the workspace theme. The lesson and exported pages keep their original colors.
+
+</details>
+
+## Which frame does InkRewind save?
+
+<p align="center">
+  <a href="docs/detection.md">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-board-en.webp">
+      <img width="100%" src="docs/assets/board-en.webp" alt="Write x² = 9, add x = ±3, then erase the board. The saved frame contains both lines.">
+    </picture>
+  </a>
+</p>
+
+The [detector](src/detector.ts) compares two steady views as 160 × 100 thumbnails in your browser. Adding the answer leaves the question intact. Erasing the board removes enough of the original marks to trigger a save of the **last steady frame before the wipe**. [See the rules and their limits](docs/detection.md).
+
 ## Run locally
 
-Use Node.js 22.18+ or 24 and npm.
+Use npm with Node.js 22.18+ or 24.
 
 ```sh
 npm ci
