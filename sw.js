@@ -1,4 +1,4 @@
-const version="6ce10ec3dee1", assets=["app.js","app.webmanifest","chunk-4IJV4U5D.js","chunk-D3IBJVL2.js","chunk-GCISHPJL.js","chunk-GR4WEXQJ.js","chunk-HYTY2VGB.js","chunk-NN6FYCB6.js","chunk-OOJM4CTU.js","chunk-VCI75PW5.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
+const version="4d2dd641b00e", assets=["app.js","app.webmanifest","chunk-5CNBKIPU.js","chunk-AWMS5TQF.js","chunk-ENQCF5G3.js","chunk-GCISHPJL.js","chunk-OOJM4CTU.js","chunk-PBVUFA4U.js","chunk-ROWD6XRC.js","chunk-VOHQMMNT.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","ink-cat.webp","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
 // Cache only the published shell. No images, frames, user URLs or signaling requests.
 const prefix = 'inkrewind:' + self.registration.scope + ':';
 const active = prefix + version;
