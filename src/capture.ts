@@ -1,3 +1,4 @@
+import type { Notes } from './marks.ts';
 import { PageDetector, type Sample } from './detector.ts';
 import { Rewind } from './timeline.ts';
 
@@ -10,8 +11,9 @@ export interface Frame {
   bytes: number;
 }
 export interface Page extends Frame {
-  kind: 'auto' | 'manual' | 'rewind';
+  kind: 'auto' | 'manual' | 'rewind' | 'import' | 'example';
   masks: Box[];
+  notes: Notes;
 }
 export interface Box {
   x: number;

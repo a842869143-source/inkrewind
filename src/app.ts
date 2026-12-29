@@ -1,5 +1,18 @@
-import { downloadPage, exportPages, flattened } from './output.ts';
-import { thumb, drawCamera, Session, readSample, still, type Frame, type Page } from './capture.ts';
+import { importMedia } from './import.ts';
+import { layers } from './paint.ts';
+import { Notes, answers, sampleAnswers, fitPoint, rectangle, type Point } from './marks.ts';
+import { teaching } from './teaching.ts';
+import { downloadPage, exportPages } from './output.ts';
+import {
+  canvas,
+  thumb,
+  drawCamera,
+  Session,
+  readSample,
+  still,
+  type Frame,
+  type Page,
+} from './capture.ts';
 import { worksheet, turn } from './demo.ts';
 import {
   button as btn,
@@ -29,12 +42,12 @@ const surface = el<HTMLCanvasElement>('surface'),
 const seek = input('seek');
 const auto = input('auto');
 const books = { demo: [] as Page[], lesson: [] as Page[] };
-let source: 'demo' | 'camera' | 'phone' | 'file' | 'stopped' = 'demo';
+let source: 'demo' | 'camera' | 'phone' | 'file' | 'stopped' | 'photos' = 'demo';
 let session = new Session();
 let browsing: Frame | undefined;
 let selected: Page | undefined;
 let pinned: Frame[] = [];
-let pageDraw = 0;
+const examplePages = new WeakMap<Blob, number>();
 let demoIndex = 1;
 let demoTime = 0;
 let busy = false,
@@ -44,11 +57,15 @@ const pages = () => (source === 'demo' ? books.demo : books.lesson);
 const frames = () => (pinned.length ? pinned : session.reel.frames);
 const strip = filmstrip(frames);
 const kindText = (kind: Page['kind']) =>
-  kind === 'auto'
-    ? t('自动', 'Auto')
-    : kind === 'manual'
-      ? t('手动', 'Manual')
-      : t('补存', 'Rewind');
+  kind === 'example'
+    ? t('练习', 'Quiz')
+    : kind === 'import'
+      ? t('图片', 'Image')
+      : kind === 'auto'
+        ? t('自动', 'Auto')
+        : kind === 'manual'
+          ? t('手动', 'Manual')
+          : t('补存', 'Rewind');
 
 function renderList() {
   clearNotice();
@@ -60,7 +77,8 @@ function renderList() {
   el('count').textContent = demo
     ? t('已存 ' + book.length, book.length + ' saved')
     : String(book.length);
-  for (const id of ['compare', 'projectPrev', 'sideBySide']) btn(id).disabled = !book.length;
+  for (const id of ['compare', 'projectPrev', 'sideBySide'])
+    btn(id).disabled = !book.length || (source === 'photos' && book.length < 2);
   btn('clear').disabled = !book.length;
   btn('export').disabled = !book.length || (source === 'demo' && busy);
   list.hidden = !book.length;
@@ -80,7 +98,8 @@ function renderList() {
     b.querySelector('img')!.src = page.thumb;
     b.querySelector('strong')!.textContent = t('第 ' + (index + 1) + ' 页', 'Page ' + (index + 1));
     b.querySelector('small')!.textContent = kindText(page.kind);
-    b.querySelector('time')!.textContent = fmt(page.at);
+    b.querySelector('time')!.textContent =
+      page.kind === 'import' || page.kind === 'example' ? '' : fmt(page.at);
     b.setAttribute('aria-current', String(page === selected));
     b.onclick = () => choose(page);
     li.append(b);
@@ -125,7 +144,7 @@ function archive(frame: Frame, kind: Page['kind']) {
     toast(t('已到保存上限，请先导出并清空。', 'Page limit reached. Export and clear to continue.'));
     return;
   }
-  const p: Page = { ...frame, kind, masks: [] };
+  const p: Page = { ...frame, kind, masks: [], notes: new Notes() };
   book.push(p);
   renderList();
   const list = el('pages');
@@ -136,6 +155,7 @@ function archive(frame: Frame, kind: Page['kind']) {
   if (source === 'demo' && busy) return;
   el('saved').lastElementChild?.classList.add('added');
   announceSave(kind);
+  return p;
 }
 
 function timeline() {
@@ -153,7 +173,15 @@ function timeline() {
 }
 function refreshView() {
   const frozen = !!browsing;
-  surface.hidden = frozen && !comparing;
+  const gallery = source === 'photos';
+  const second = referencePage();
+  surface.hidden = !!second || ((frozen || gallery) && !comparing);
+  el('emptyDesk').hidden = !(gallery && !frozen);
+  void compareImages(second);
+  stage.classList.toggle(
+    'portrait',
+    frozen ? browsing!.width < browsing!.height : !gallery && surface.width < surface.height,
+  );
   review.hidden = !frozen;
   stage.classList.toggle('split', comparing);
   stage.classList.toggle('demo', source === 'demo' && !frozen);
@@ -184,7 +212,7 @@ function refreshView() {
   el('demoRow').hidden = source !== 'demo' || frozen;
   el('liveRow').hidden = source === 'demo' || frozen;
   el('reviewRow').hidden = !frozen;
-  el('timeControls').hidden = !!selected;
+  el('timeControls').hidden = !!selected || gallery;
   el('actions').hidden = !selected;
   el('tag').textContent = frozen
     ? selected
@@ -195,29 +223,44 @@ function refreshView() {
       : source === 'stopped'
         ? t('已结束', 'Stopped')
         : t('实时', 'Live');
-  if (comparing) el('tag').textContent = t('已存页 + 当前画面', 'Saved + current');
+  if (comparing)
+    el('tag').textContent = gallery
+      ? t('两页同屏', 'Side by side')
+      : t('已存页 + 当前画面', 'Saved + current');
   else if (frozen && running()) el('tag').textContent += t(' · 仍在采集', ' · Still capturing');
   el('tag').dataset.live = String(!frozen && source !== 'stopped' && source !== 'demo');
-  btn('rotate').hidden = source === 'demo' || source === 'stopped' || frozen;
+  btn('rotate').hidden = gallery || source === 'demo' || source === 'stopped' || frozen;
   btn('prev').hidden = btn('next').hidden = !selected;
   btn('capture').disabled =
     !browsing && (!session.reel.frames.length || (source === 'demo' && busy));
   const saveLabel = browsing ? t('补存这一帧', 'Save this frame') : t('存下此页', 'Save page');
-  const backLabel =
-    source === 'demo'
+  const backLabel = gallery
+    ? t('下课清除', 'End & clear')
+    : source === 'demo'
       ? t('返回示例', 'Back to demo')
       : source === 'stopped'
         ? t('返回', 'Back')
         : t('回到实时', 'Back to live');
   if (btn('capture').title !== saveLabel) label('capture', 'save', saveLabel);
-  if (btn('returnLive').title !== backLabel) label('returnLive', 'back', backLabel);
+  if (btn('returnLive').title !== backLabel)
+    label('returnLive', gallery ? 'trash' : 'back', backLabel);
   if (selected) {
     const i = pages().indexOf(selected);
     btn('prev').disabled = i <= 0;
+    btn('returnLive').hidden = gallery && presenting;
     btn('next').disabled = i === pages().length - 1;
     btn('unmask').disabled = !selected.masks.length;
+    const singleLabel = answers(selected.notes.marks).length
+      ? t('存练习图', 'Practice JPG')
+      : t('存图片', 'Save JPG');
+    if (btn('single').title !== singleLabel) label('single', 'download', singleLabel);
     el('savedCaption').textContent = t('已存第 ' + (i + 1) + ' 页', 'Saved page ' + (i + 1));
-    el('reviewTitle').textContent = i + 1 + ' / ' + pages().length + '  ·  ' + fmt(selected.at);
+    el('reviewTitle').textContent = i + 1 + ' / ' + pages().length;
+    if (selected.kind !== 'import' && selected.kind !== 'example') {
+      const timestamp = document.createElement('span');
+      timestamp.textContent = '  ·  ' + fmt(selected.at);
+      el('reviewTitle').append(timestamp);
+    }
   } else if (browsing) {
     el('reviewTitle').textContent = t('回看  ', 'Rewind  ') + fmt(browsing.at);
     strip.point();
@@ -242,53 +285,40 @@ function refreshView() {
   el('saved')
     .querySelectorAll('button')
     .forEach((n, i) => n.setAttribute('aria-current', String(pages()[i] === selected)));
+  tools.sync();
+  if (gallery && !frozen) el('tag').textContent = t('本地图片', 'Local images');
 }
 
-async function paintReview() {
-  if (!browsing) return;
-  const current = ++pageDraw;
-  const bitmap = await createImageBitmap(browsing.image);
-  if (current !== pageDraw || !browsing) {
-    bitmap.close();
-    return;
-  }
-  review.width = bitmap.width;
-  review.height = bitmap.height;
-  const ctx = review.getContext('2d')!;
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  ctx.fillStyle = '#131923';
-  for (const b of selected?.masks || []) ctx.fillRect(b.x, b.y, b.w, b.h);
-}
 function choose(page: Page) {
   masking(false);
   selected = page;
   browsing = page;
   pinned = [];
   refreshView();
-  void paintReview();
 }
 function scrub(at: number) {
+  masking(false);
   if (!pinned.length) pinned = session.reel.frames.slice();
   if (!pinned.length) return;
   selected = undefined;
   seek.value = String(Math.min(at, pinned.length - 1));
   browsing = pinned[Number(seek.value)];
   refreshView();
-  void paintReview();
 }
 function resume() {
   comparing = false;
   masking(false);
-  pageDraw++;
+  tools.stop();
   selected = browsing = undefined;
   pinned = [];
-  refreshView();
+  if (source === 'photos' && pages().length) choose(pages().at(-1)!);
+  else refreshView();
   strip.draw(true);
 }
 btn('prev').onclick = () => choose(pages()[pages().indexOf(selected!) - 1]);
 btn('next').onclick = () => choose(pages()[pages().indexOf(selected!) + 1]);
-btn('returnLive').onclick = btn('current').onclick = resume;
+btn('returnLive').onclick = () => (source === 'photos' ? btn('finish').click() : resume());
+btn('current').onclick = resume;
 btn('rewind').onclick = () =>
   scrub(Math.max(0, (browsing ? Number(seek.value) : frames().length - 1) - 5));
 seek.oninput = () => scrub(Number(seek.value));
@@ -300,12 +330,15 @@ btn('capture').onclick = () => {
 btn('clear').onclick = () =>
   confirmAction(
     t('清空已存页面？', 'Clear saved pages?'),
-    t(
-      '只清空当前列表。最近画面仍可在时间条中回看。',
-      'This clears the page list. Recent frames remain in the rewind strip.',
-    ),
+    source === 'photos'
+      ? t('图片和批注将从本次会话移除。', 'This removes images and notes from this session.')
+      : t(
+          '只清空当前列表。最近画面仍可在时间条中回看。',
+          'This clears the page list. Recent frames remain in the rewind strip.',
+        ),
     t('清空', 'Clear'),
     () => {
+      cancelImport();
       pages().length = 0;
       renderList();
       resume();
@@ -329,6 +362,8 @@ async function feedDemo(c: HTMLCanvasElement, count: number) {
   paintDemo(c);
   const frame = await still(c, demoTime, 500);
   if (local !== session) return;
+  const index = demoSheets.indexOf(c);
+  if (index !== -1) examplePages.set(frame.image, index);
   const sample = readSample(c, session.small, demoTime);
   for (let i = 0; i < count; i++) {
     const at = demoTime;
@@ -336,6 +371,34 @@ async function feedDemo(c: HTMLCanvasElement, count: number) {
     if (saved && auto.checked) archive(saved, 'auto');
     demoTime += 320;
   }
+}
+const quiz = location.hash === '#quiz';
+async function practicePages() {
+  const first = books.demo[0],
+    second = session.reel.frames.at(-1);
+  if (!first || !second) return;
+  const third = await still(demoSheets[2], demoTime, 500);
+  if (source !== 'demo') return;
+  const prepared = [first, second, third].map((frame, index): Page => {
+    const notes = new Notes();
+    notes.add(...sampleAnswers(index));
+    const c = canvas(frame.width, frame.height);
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(demoSheets[index], 0, 0);
+    layers(ctx, notes.marks, [], 'screen');
+    examplePages.set(frame.image, index);
+    const preview = thumb(c, 500);
+    return {
+      ...frame,
+      thumb: preview,
+      bytes: frame.image.size + 2 * preview.length,
+      kind: 'example',
+      notes,
+      masks: [],
+    };
+  });
+  books.demo = prepared;
+  choose(prepared[1]);
 }
 async function startExample() {
   busy = btn('flip').disabled = true;
@@ -355,15 +418,19 @@ async function startExample() {
   if (source !== 'demo') return;
   await feedDemo(demoSheets[1], 11);
   if (source !== 'demo') return;
+  if (quiz) await practicePages();
+  if (source !== 'demo') return;
   el('toast').hidden = true;
   busy = btn('flip').disabled = false;
   renderList();
   refreshView();
+  if (quiz && selected) btn('question').click();
 }
 btn('flip').onclick = async () => {
   if (busy || source !== 'demo') return;
   busy = btn('flip').disabled = true;
   btn('export').disabled = btn('capture').disabled = true;
+  tools.sync();
   const before = pages().length;
   const next = (demoIndex + 1) % 3,
     local = session;
@@ -454,7 +521,7 @@ function collect(now: number) {
   const sampleDue = at - lastStill >= 255 && !samplePending;
   if (browsing && !comparing && !sampleDue) return;
   if (!drawCamera(surface, video, rotation)) return;
-  el('stage').classList.toggle('portrait', surface.width < surface.height);
+  if (!browsing) el('stage').classList.toggle('portrait', surface.width < surface.height);
   if (!sampleDue) return;
   lastStill = at;
   samplePending = true;
@@ -505,8 +572,10 @@ async function begin(
   media: MediaStream | File,
   disconnect?: () => void,
 ) {
+  cancelImport();
   const serial = ++requestSerial;
   detach();
+  el('latestCaption').textContent = t('当前画面', 'Current view');
   source = kind;
   surface.setAttribute('aria-label', t('实时画面', 'Live view'));
   rotation = 0;
@@ -610,13 +679,79 @@ btn('finish').onclick = () =>
       location.reload();
     },
   );
-btn('file').onclick = () => input('videoFile').click();
-input('videoFile').onchange = () => {
-  const picker = input('videoFile'),
-    file = picker.files?.[0];
-  picker.value = '';
-  if (file) void begin('file', file);
-};
+const cancelImport = importMedia({
+  video: (file) => {
+    void begin('file', file);
+  },
+  timestamp: () => session.reel.frames.at(-1)?.at || 0,
+  space: () => 80 - books.lesson.length,
+  add: (frame) => {
+    if (source === 'demo' || (source === 'stopped' && !session.reel.frames.length)) {
+      requestSerial++;
+      comparing = false;
+      session = new Session();
+      pinned = [];
+      source = 'photos';
+      busy = false;
+      el('liveName').textContent = t('本地图片', 'Local images');
+      btn('stop').hidden = btn('play').hidden = cameraPicker.hidden = true;
+      btn('finish').hidden = false;
+      el('liveRow').querySelector('.dot')!.setAttribute('hidden', '');
+      el('clock').textContent = '';
+      surface.width = surface.height = 1;
+      selected = browsing = undefined;
+    }
+    const page = archive(frame, 'import');
+    if (!page) return false;
+    if (zoomed) zoom(false);
+    tools.stop();
+    choose(page);
+    return true;
+  },
+});
+btn('chooseFile').onclick = () => btn('file').click();
+let adjacent: Page | undefined;
+// Imported sheets and annotated demo pages must not be copied onto the raw
+// capture surface. A separate, closed preview avoids giving the answer away.
+function referencePage() {
+  if (!comparing || !selected) return;
+  const book = pages(),
+    i = book.indexOf(selected);
+  if (source === 'photos') return book[i + 1] || book[i - 1];
+  if (source !== 'demo') return;
+  const same = (page: Page) => examplePages.get(page.image) === demoIndex;
+  const marked = book.find((p) => same(p) && (p.masks.length || p.notes.marks.length));
+  if (!marked) return;
+  return same(selected) ? book.find((p) => !same(p)) || marked : marked;
+}
+async function compareImages(page: Page | undefined) {
+  const book = pages(),
+    reference = el<HTMLCanvasElement>('reference');
+  if (page === adjacent) return;
+  adjacent = page;
+  reference.hidden = !page;
+  reference.width = reference.height = 1;
+  if (!page) {
+    el('latestCaption').textContent = t('当前画面', 'Current view');
+    return;
+  }
+  const title = t('第 ' + (book.indexOf(page) + 1) + ' 页', 'Page ' + (book.indexOf(page) + 1));
+  el('latestCaption').textContent = title;
+  reference.setAttribute('aria-label', title);
+  try {
+    const image = await createImageBitmap(page.image);
+    if (page === adjacent) {
+      reference.width = image.width;
+      reference.height = image.height;
+      const ctx = reference.getContext('2d')!;
+      ctx.drawImage(image, 0, 0);
+      layers(ctx, page.notes.marks, page.masks, 'screen');
+    }
+    image.close();
+  } catch {
+    toast(t('图片读取失败', 'Could not open image'));
+  }
+}
 btn('play').onclick = async () => {
   if (video.paused) await video.play();
   else video.pause();
@@ -643,7 +778,7 @@ window.addEventListener('beforeunload', (e) => {
     e.returnValue = true;
   }
 });
-let stroke: { x: number; y: number; pointer: number; page: Page } | undefined;
+let stroke: { start: Point; pointer: number; page: Page } | undefined;
 const cover = document.createElement('div');
 cover.className = 'cover';
 cover.hidden = true;
@@ -653,7 +788,10 @@ function masking(on: boolean) {
   cover.hidden = true;
   review.classList.toggle('masking', on);
   btn('redact').setAttribute('aria-pressed', String(on));
-  if (on) zoom(false);
+  if (on) {
+    tools.stop();
+    zoom(false);
+  }
   if (on)
     toast(
       t(
@@ -667,65 +805,63 @@ btn('export').onclick = () => exportPages(pages());
 btn('single').onclick = () => {
   if (selected) void downloadPage(selected, pages().indexOf(selected) + 1);
 };
-async function updateMask(p: Page) {
-  if (selected === p) {
-    refreshView();
-    void paintReview();
-  }
-  const next = await flattened(p);
-  if (pages().includes(p)) {
-    p.thumb = thumb(next, source === 'demo' ? 500 : 248);
-    renderList();
-  }
-}
 btn('unmask').onclick = () => {
   if (selected) {
     selected.masks.pop();
-    void updateMask(selected);
+    tools.updateThumb();
   }
 };
-function boxAt(event: PointerEvent) {
-  const r = review.getBoundingClientRect(),
-    s = stroke!;
-  const x = Math.min(r.right, Math.max(r.left, event.clientX));
-  const y = Math.min(r.bottom, Math.max(r.top, event.clientY));
-  return { x: Math.min(x, s.x), y: Math.min(y, s.y), w: Math.abs(x - s.x), h: Math.abs(y - s.y) };
+function maskPoint(e: PointerEvent, clamp = false) {
+  if (!selected) return;
+  return fitPoint(
+    review.getBoundingClientRect(),
+    selected.width,
+    selected.height,
+    e.clientX,
+    e.clientY,
+    clamp,
+  );
 }
 review.addEventListener('pointerdown', (e) => {
-  if (!review.classList.contains('masking') || !selected || !e.isPrimary) return;
+  if (!review.classList.contains('masking') || !selected || !e.isPrimary || e.button !== 0) return;
+  const start = maskPoint(e);
+  if (!start) return;
   review.setPointerCapture(e.pointerId);
-  stroke = { x: e.clientX, y: e.clientY, pointer: e.pointerId, page: selected };
+  stroke = { start, pointer: e.pointerId, page: selected };
 });
 review.addEventListener('pointermove', (e) => {
-  if (stroke?.pointer !== e.pointerId) return;
-  const r = el('stage').getBoundingClientRect(),
-    b = boxAt(e);
+  if (stroke?.pointer !== e.pointerId || !selected) return;
+  const end = maskPoint(e, true);
+  if (!end) return;
+  const r = stage.getBoundingClientRect(),
+    c = review.getBoundingClientRect();
+  const scale = Math.min(c.width / selected.width, c.height / selected.height);
+  const b = rectangle(stroke.start, end);
   Object.assign(cover.style, {
-    left: b.x - r.left + 'px',
-    top: b.y - r.top + 'px',
-    width: b.w + 'px',
-    height: b.h + 'px',
+    left: c.left - r.left + c.width / 2 + (b.x - selected.width / 2) * scale + 'px',
+    top: c.top - r.top + c.height / 2 + (b.y - selected.height / 2) * scale + 'px',
+    width: b.w * scale + 'px',
+    height: b.h * scale + 'px',
   });
   cover.hidden = false;
 });
-review.addEventListener('pointercancel', () => {
-  stroke = undefined;
-  cover.hidden = true;
-});
+for (const event of ['pointercancel', 'lostpointercapture'] as const)
+  review.addEventListener(event, (e) => {
+    if (stroke?.pointer !== e.pointerId) return;
+    stroke = undefined;
+    cover.hidden = true;
+  });
 review.addEventListener('pointerup', (e) => {
   if (stroke?.pointer !== e.pointerId || !selected || selected !== stroke.page) return;
-  const b = boxAt(e),
-    r = review.getBoundingClientRect();
+  const start = stroke.start,
+    end = maskPoint(e, true);
   stroke = undefined;
   cover.hidden = true;
-  if (b.w < 4 || b.h < 4) return;
-  selected.masks.push({
-    x: Math.floor(((b.x - r.left) * selected.width) / r.width),
-    y: Math.floor(((b.y - r.top) * selected.height) / r.height),
-    w: Math.ceil((b.w * selected.width) / r.width) + 1,
-    h: Math.ceil((b.h * selected.height) / r.height) + 1,
-  });
-  void updateMask(selected);
+  if (!end) return;
+  const b = rectangle(start, end);
+  if (b.w < 2 || b.h < 2) return;
+  selected.masks.push(b);
+  tools.updateThumb();
 });
 btn('pair').onclick = async () => {
   if (location.protocol === 'file:') {
@@ -751,14 +887,42 @@ btn('pair').onclick = async () => {
   });
 };
 btn('invite').onclick = async () => {
-  (await import('./links.ts')).shareTool();
+  (await import('./links.ts')).shareTool(
+    source === 'demo' && !!selected && answers(selected.notes.marks).length > 0,
+  );
 };
 const workspace = el('workspace');
 const stage = el('stage');
 let presenting = false,
   zoomed = false;
+const tools = teaching({
+  page: () => selected,
+  frame: () => browsing,
+  canPin: () => !!browsing || ((source !== 'demo' || !busy) && !!session.reel.frames.length),
+  sample: (page) => examplePages.get(page.image),
+  pin: () => {
+    if (selected) return selected;
+    const f = browsing || session.reel.frames.at(-1);
+    if (!f) return;
+    const find = () => pages().find((p) => p.image === f.image);
+    const page = find() || archive(f, browsing ? 'rewind' : 'manual');
+    if (page) choose(page);
+    return page || undefined;
+  },
+  prepare: () => {
+    if (zoomed) zoom(false);
+    masking(false);
+  },
+  change: () => {
+    if (!selected) return;
+    const image = el('saved').querySelectorAll('img')[pages().indexOf(selected)];
+    if (image) image.src = selected.thumb;
+    refreshView();
+  },
+});
 function setPresentation(on: boolean) {
   presenting = on;
+  btn('returnLive').hidden = source === 'photos' && on;
   btn('exitProject').hidden = btn('compare').hidden = !on;
   if (!on && comparing) {
     comparing = false;
@@ -788,7 +952,7 @@ function previousPage() {
 }
 btn('projectPrev').onclick = previousPage;
 btn('sideBySide').onclick = () => {
-  if (presenting || !pages().length) return;
+  if (presenting || !pages().length || btn('sideBySide').disabled) return;
   present();
   btn('compare').click();
 };
@@ -802,7 +966,10 @@ btn('compare').onclick = () => {
 function zoom(on: boolean) {
   if (on && comparing) return;
   zoomed = on;
-  if (on) masking(false);
+  if (on) {
+    tools.stop();
+    masking(false);
+  }
   stage.classList.toggle('zoomed', on);
   for (const c of [surface, review]) c.style.transformOrigin = 'center';
   el('zoomHint').hidden = !on;
@@ -818,7 +985,7 @@ function zoom(on: boolean) {
 btn('zoom').onclick = () => zoom(!zoomed);
 for (const c of [surface, review]) {
   c.ondblclick = () => {
-    if (!review.classList.contains('masking')) zoom(!zoomed);
+    if (!tools.active() && !review.classList.contains('masking')) zoom(!zoomed);
   };
   let px = 0,
     py = 0,
@@ -841,16 +1008,14 @@ for (const c of [surface, review]) {
   });
 }
 document.addEventListener('keydown', (e) => {
-  if (
-    e.defaultPrevented ||
-    e.ctrlKey ||
-    e.altKey ||
-    e.metaKey ||
-    document.querySelector('dialog[open]')
-  )
-    return;
+  if (e.defaultPrevented || e.altKey || document.querySelector('dialog[open]')) return;
   const target = e.target as HTMLElement;
   if (target.matches('select,input,textarea') && e.key !== 'Escape') return;
+  if (tools.shortcut(e)) {
+    e.preventDefault();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey) return;
   switch (e.key.toLowerCase()) {
     case 'f':
       present();
@@ -872,7 +1037,8 @@ document.addEventListener('keydown', (e) => {
       if (!selected) btn('capture').click();
       break;
     case 'escape':
-      if (presenting) present();
+      if (review.classList.contains('masking')) masking(false);
+      else if (presenting) present();
       else if (zoomed) zoom(false);
       else if (browsing) resume();
       else return;
@@ -893,20 +1059,37 @@ btn('help').onclick = () =>
     t('拾页使用指南', 'Using InkRewind'),
     `
 <ol>
+<li>${t('从图片开始，点「导入图像或视频」多选讲义，或直接粘贴截图、拖入图片。支持 PNG、JPG、WebP。', 'Select Open media for one video or multiple images. Paste a screenshot or drop PNG, JPEG or WebP images directly on the desk.')}</li>
 <li>${t('手机可直接开后置摄像头。将镜头固定，画面尽量填满纸张或白板。请先确认拍摄许可。', 'Start the camera on a phone or computer. Get permission first. Keep it steady with the sheet or board filling the view.')}</li>
 <li>${t('翻页或擦除前后，各停一秒左右，手移出画面。自动检测有时会漏存或多存。', 'Move hands away. Hold still for about a second before and after a turn or wipe. Auto-save can miss a page or add an extra one.')}</li>
 <li>${t('点「两页同屏」对照上一页和当前画面。要对照更早的一页，先点选它。', 'Choose Side by side to compare the last page with the current view. To use an earlier page, select it first.')}</li>
 <li>${t('拖动时间条回看最近约 20 秒，找到需要的画面再补存。画面越大，能回看的时间可能越短。', 'Drag the timeline to recover up to 20 seconds of recent stills. Large frames shorten this window. Save any frame you want to keep.')}</li>
+<li>${t('用激光笔临时指示。批注或遮答案会先存下当前帧，直播仍会继续。按住 Shift 可以画直线。', 'Point with the laser. Annotate or Hide answers saves the current frame while capture continues. Hold Shift to draw straight lines.')}</li>
+<li>${t('在答案上拖出矩形，点编号逐步揭晓。练习版会重新遮住所有答案并去掉批注，讲解版会显示答案和批注。遮挡只作用于这一页。', 'Drag over an answer and tap its number to reveal it. Practice hides all covered answers and removes annotations. Lesson shows the answers and annotations. Check every page separately.')}</li>
 <li>${t('记得手动存下最后一页。点已存页，用「遮住姓名」框选隐私区域。导出只包括勾选的页面。', 'Save the final page manually. Select a saved page, then Cover names and drag to mask sensitive areas. Export only the pages you check.')}</li>
 </ol>
 <div class="keys">
 <span><kbd>←</kbd> <kbd>→</kbd> ${t('翻看已存页及返回实时', 'Browse pages and return to live')}</span>
 <span><kbd>S</kbd> ${t('存页', 'Save page')}</span>
 <span><kbd>R</kbd> ${t('回看', 'Rewind')}</span>
+<span><kbd>L</kbd> ${t('激光笔', 'Laser')}</span>
+<span><kbd>P</kbd> ${t('批注', 'Annotate')}</span>
+<span><kbd>Q</kbd> ${t('遮答案', 'Hide answers')}</span>
+<span><kbd>Ctrl Z</kbd> ${t('撤销批注', 'Undo stroke')}</span>
 <span><kbd>F</kbd> ${t('全屏展示', 'Present')}</span>
 <span><kbd>B</kbd> ${t('全屏时两页同屏', 'Compare in presentation')}</span>
 </div>
 <p>${t('页面仅存在本标签的内存里。导出后请关闭标签。离线缓存只存应用资源。手机配对需联网。', 'Pages live in this tab’s memory. Export before closing. The offline cache stores app files only. Phone pairing requires a network.')}</p>
 <p><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a>　<a href="${noticeLink}" target="_blank" rel="noopener">${t('开源许可', 'Licenses')}</a></p>`,
   );
-void startExample();
+if (quiz) el('app').classList.add('making-quiz');
+void startExample()
+  .catch(() => {
+    toast(
+      t(
+        '示例加载失败。仍可导入本地讲义。',
+        'The example failed to load. You can still open a local sheet.',
+      ),
+    );
+  })
+  .finally(() => el('app').classList.remove('making-quiz'));

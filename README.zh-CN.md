@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  手机当展台，<strong>前后两页同屏。</strong>
+  <strong>前后两页同屏</strong>&nbsp; · &nbsp;<a href="https://a842869143-source.github.io/inkrewind/?lang=zh#quiz">试做随堂练习</a>
 </p>
 
 <p align="center">
@@ -33,12 +33,38 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-zh.mp4">15 秒视频</a>&nbsp; ·
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-zh.mp4">24 秒演示</a>&nbsp; ·
   <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-zh.pdf">讲义 PDF</a>&nbsp; ·
   <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/steps-zh.jpg">拼接长图</a>
 </p>
 
 打开[示例讲义](https://a842869143-source.github.io/inkrewind/?lang=zh#demo)，点 **翻一页**，再点 **两页同屏**。讲到公园近路题时，刚才的勾股定理还在旁边。试用时无需授权摄像头。
+
+## 同一道题，先练再讲
+
+[打开勾股定理练习](https://a842869143-source.github.io/inkrewind/?lang=zh#quiz)，先让学生算一算斜边有多长。点 **揭晓下一步**，依次看计算、答案和图里的正方形面积。也可以直接点某个编号。
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=zh#quiz">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="docs/assets/phone-editions-zh-dark.webp">
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-editions-zh.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/editions-zh-dark.webp">
+      <img width="100%" src="docs/assets/editions-zh.webp" alt="同一张勾股定理讲义。学生版有三处留白，教师版有原来的解法和课上批注。点此做练习。">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/practice-zh.pdf">练习 PDF</a>&nbsp; ·
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/teacher-zh.pdf">讲解 PDF</a>
+</p>
+
+**换成自己的题。** 粘贴截图、拖入图片，或点 **导入图像或视频**。也可以对着纸面点 **遮答案**，拾页会存下当前画面。拖框盖住解题步骤，框选顺序就是揭晓顺序。只有内置示例预设了答案框。
+
+**边讲边画。** 激光笔松手后会消失。用 **批注** 圈出关键数字、标荧光或画箭头，翻到其他页再回来，笔迹还在。手机上点画笔图标打开讲解工具。
+
+**发给学生。** 导出时选 **练习版**，已经揭晓的地方也会重新留白，所有批注都会去掉。**讲解版** 保留笔迹并显示答案。姓名和人脸请单独用 **遮住姓名** 处理，各个版本都会保留这层遮挡。
 
 ## 带进教室
 
@@ -46,7 +72,7 @@
 
 **投到大屏。** 手机和投影电脑连上同一个允许设备互访的 Wi-Fi。电脑点 **连接手机**，用手机扫码。两边的六位数字一致再接收，保持两个页面都打开。
 
-**离线使用。** 提前把 [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) 存进 U 盘。用新版桌面浏览器打开文件，就能使用本机摄像头或 **导入视频**。手机配对请用网页版。
+**离线使用。** 提前把 [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) 存进 U 盘。用新版桌面浏览器打开文件，就能使用本机摄像头、图片和视频。手机配对请用网页版。
 
 <p align="center">
   <a href="https://a842869143-source.github.io/inkrewind/?lang=zh#demo">
@@ -57,7 +83,7 @@
   </a>
 </p>
 
-把[试用卡](docs/assets/cover-zh.png)发给同事，他们就能扫码试用。二维码只打开公开示例，不含课堂照片或配对信息。
+把[试用卡](docs/assets/cover-zh.png)发给同事，他们就能扫码试用。右上角的 **分享工具** 还能切换回看示例和随堂练习。二维码只打开公开示例，不含课堂照片、批注或配对信息。
 
 ## 留下完整的解题步骤
 
@@ -75,7 +101,10 @@
 | <kbd>←</kbd> <kbd>→</kbd> | 逐页翻看，从最后一页回到实时画面 |
 | <kbd>F</kbd> <kbd>B</kbd> | 进入全屏，再切换两页同屏 |
 | <kbd>R</kbd> <kbd>S</kbd> | 回看，再保存找到的那一帧 |
-| <kbd>Esc</kbd> | 退出全屏、放大或回看 |
+| <kbd>L</kbd> <kbd>P</kbd> <kbd>Q</kbd> | 激光笔、批注、遮答案 |
+| <kbd>Shift</kbd> + 拖动 | 画直线，也适用于荧光笔和箭头 |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd> | 撤销本页批注或答案框，加 Shift 重做 |
+| <kbd>Esc</kbd> | 退出讲解工具、全屏、放大或回看 |
 
 </details>
 
@@ -84,14 +113,14 @@
 
 浅色铅笔、相似版式、只擦一小块或镜头晃动都可能造成误判。尽量让纸面或白板占满画面。缓存有容量限制，复杂画面能回看的时间可能更短。关掉自动存页后，仍能拖动时间条补存。
 
-**导入视频** 会在本机以正常速度静音播放录课视频。支持的格式取决于浏览器。
+可以多选 PNG、JPEG、WebP 图片，也可以打开一段视频。图片最长边保留至多 2048 像素，单张文件上限 32 MB。极窄的长截图请分段导入。录课视频在本机以正常速度静音播放，格式支持取决于浏览器。
 
 </details>
 
 <details>
 <summary><strong>隐私、手机配对和校园网限制</strong></summary>
 
-本机拍摄和视频处理都在浏览器内完成，拾页不申请麦克风权限。遮挡区域会直接写入导出的图片像素。清除本次会话前，原图仍在内存中。
+本机拍摄、图片和视频处理都在浏览器内完成，拾页不申请麦克风权限。姓名遮挡会直接写入导出图片的像素。原图仍在本次会话内，实时画面、回看缓存和其他页可能出现相同的信息。发放前请逐页核对。
 
 选择手机配对时，[PeerJS Cloud](https://peerjs.com/client/faq) 负责交换连接信息，可以看到 IP 地址等连接元数据。视频通过 WebRTC 在两台设备间直传，没有配置媒体中继。校园网隔离设备时，可以单独用手机或改用 USB 展台。[课堂检查单与数据处理说明](docs/privacy.md)
 
@@ -100,7 +129,7 @@
 <details>
 <summary><strong>示例讲义与课堂页面有什么区别？</strong></summary>
 
-示例和课堂用同一套翻页检测，页面分开保存。想对照更早的步骤，先点选那一页。点 **当前画面** 返回示例，手动存下后才会出现在导出列表里。
+翻页示例和课堂用同一套检测，页面分开保存。练习链接直接准备三张自编讲义，每页有三个答案框。想对照更早的步骤，先点选那一页。点 **当前画面** 返回示例，手动存下后才会出现在导出列表里。
 
 右上角的月亮可以切换深色模式，讲义和导出文件保持原色。
 

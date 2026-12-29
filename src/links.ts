@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { canvas } from './capture.ts';
-import { action, button, el, modal, t, zh, repo } from './ui.ts';
+import { action, button, el, label, modal, t, zh, repo } from './ui.ts';
 
 export function cleanURL() {
   // Never propagate a pairing capability, user-provided query or a local filename.
@@ -25,24 +25,39 @@ export function qr(text: string) {
   return c;
 }
 
-export function shareTool() {
+export function shareTool(quiz = false) {
   const url = cleanURL();
   if (url.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
     url.href = 'https://a842869143-source.github.io/inkrewind/' + (zh ? '?lang=zh' : '');
   }
-  url.hash = 'demo';
+  url.hash = quiz ? 'quiz' : 'demo';
   const copy = t('复制链接', 'Copy link');
   modal(
     t('分享拾页', 'Share InkRewind'),
     `
-    <p>${t('扫码或打开链接即可试用示例讲义。你的页面、摄像头画面和配对信息不会被分享。', 'This opens the sample lesson. It never includes your pages, camera or pairing invitation.')}</p>
+    <p>${t('只分享公开示例，不含你的讲义、画面或配对信息。', 'Shares a public example only. Your pages, camera and pairing code stay private.')}</p>
+    <div id="shareExamples" role="radiogroup" aria-label="${t('选择示例', 'Choose example')}">
+      <label><input type="radio" name="example" value="demo" ${quiz ? '' : 'checked'}>${t('翻页回看', 'Page rewind')}</label>
+      <label><input type="radio" name="example" value="quiz" ${quiz ? 'checked' : ''}>${t('随堂练习', 'Practice quiz')}</label>
+    </div>
     <div class="qr" id="shareCode"></div><input readonly id="cleanLink" aria-label="${t('示例链接', 'Demo link')}">
     <div class="row end share-row"><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a><span class="spacer"></span>
     ${action('copy', 'copy', copy, 'border')}${action('shareLink', 'share', t('分享', 'Share'), 'primary')}</div>`,
   );
-  el('shareCode').append(qr(url.href));
   const field = el<HTMLInputElement>('cleanLink');
-  field.value = url.href;
+  const update = () => {
+    field.value = url.href;
+    el('shareCode').replaceChildren(qr(url.href));
+  };
+  update();
+  el('shareExamples').onchange = () => {
+    url.hash =
+      el('shareExamples').querySelector<HTMLInputElement>(':checked')!.value === 'quiz'
+        ? 'quiz'
+        : 'demo';
+    update();
+    label('copy', 'copy', copy);
+  };
   button('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(url.href);

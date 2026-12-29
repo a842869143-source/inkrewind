@@ -1,15 +1,16 @@
 import { action as btn, el, repo, t, zh } from './ui.ts';
+import { teachingMarkup } from './teaching.ts';
 import { icon } from './icons.ts';
 
 export function studio() {
   el('app').innerHTML = `
 <header class="topbar">
-  <h1 class="brand"><img src="./icon.svg" width="35" height="35" alt="">InkRewind${zh ? '<span>拾页</span>' : ''}</h1>
+  <h1 class="brand"><img src="./ink-cat.webp" width="65" height="44" alt="">InkRewind${zh ? '<span>拾页</span>' : ''}</h1>
   <div class="sources row" role="group" aria-label="${t('画面来源', 'Image source')}">
     ${btn('camera', 'camera', t('开摄像头', 'Start camera'), 'primary')}
     ${btn('pair', 'phone', t('连接手机', 'Pair phone'), 'ghost')}
-    ${btn('file', 'file', t('导入视频', 'Open video'), 'ghost')}
-    <input hidden type="file" id="videoFile" accept="video/*">
+    ${btn('file', 'folder', t('导入图像或视频', 'Open media'), 'ghost')}
+    <input hidden type="file" id="videoFile" multiple accept="video/*,image/png,image/jpeg,image/webp">
   </div>
   <nav aria-label="${t('工具与偏好', 'Tools and preferences')}">
     <span class="privacy" id="privacy">${icon('lock')}${t('画面留在本机', 'On this device')}</span>
@@ -45,7 +46,10 @@ export function studio() {
         ${btn('returnLive', 'back', t('回到实时', 'Back to live'), 'demo-btn')}
       </div>
       <div class="spacer"></div>
+      ${teachingMarkup.buttons}
+      <div class="spacer teach-gap"></div>
       <div class="viewtools row">
+        ${btn('toolsToggle', 'pen', t('讲解工具', 'Teaching tools'), 'square', true)}
         ${btn('rotate', 'rotate', t('旋转画面', 'Rotate camera'), 'square', true)}
         ${btn('zoom', 'zoom', t('放大画面', 'Zoom in'), 'square', true)}
         ${btn('project', 'expand', t('全屏展台', 'Present'), 'square', true)}
@@ -56,17 +60,22 @@ export function studio() {
     <div id="stage">
       <video id="video" playsinline muted hidden></video>
       <div class="pane latest">
-        <span class="pane-label">${icon('book')}${t('当前画面', 'Current view')}</span>
+        <span class="pane-label">${icon('book')}<span id="latestCaption">${t('当前画面', 'Current view')}</span></span>
+        <canvas id="reference" hidden width="1" height="1"></canvas>
         <canvas id="surface" width="1440" height="900" aria-label="${t('实时画面', 'Live view')}"></canvas>
       </div>
       <div class="pane earlier">
         <span class="pane-label">${icon('stack')}<span id="savedCaption"></span></span>
         <canvas id="review" width="1440" height="900" hidden aria-label="${t('回看画面', 'Review')}"></canvas>
       </div>
+      <svg id="beam" hidden aria-hidden="true"><path/><path/><circle r="6"/></svg>
+      <div id="dropHint">${icon('folder')}${t('松开以导入图片或视频', 'Drop images or a video')}</div>
+      <div id="emptyDesk" hidden>${icon('photo')}<strong>${t('拖入图片或粘贴截图', 'Drop images or paste a screenshot')}</strong>${btn('chooseFile', 'folder', t('选择文件', 'Browse files'), 'primary')}</div>
       <div id="tag"></div>
       <div id="zoomHint" hidden></div>
       <button id="projectPrev" class="project-btn" hidden>${icon('rewind')}${t('上一页', 'Last page')}</button>
     </div>
+    ${teachingMarkup.shelf}
   </div>
   <div id="timeControls">
     <div class="controls row">
@@ -89,7 +98,7 @@ export function studio() {
   </div>
   <div id="actions" class="controls row" hidden>
     ${btn('redact', 'mask', t('遮住姓名', 'Cover names'), 'ink')}
-    ${btn('unmask', 'undo', t('撤销', 'Undo'), 'ghost')}
+    ${btn('unmask', 'undo', t('撤销遮名', 'Undo mask'), 'ghost')}
     <span class="spacer"></span>${btn('single', 'download', t('存图片', 'Save JPG'), 'ghost')}
     ${btn('remove', 'trash', t('删除这一页', 'Delete page'), 'square', true)}
   </div>

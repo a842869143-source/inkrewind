@@ -16,13 +16,15 @@ npx playwright install chromium
 npm run check
 ```
 
-To use installed Chrome on Windows, set `$env:BROWSER_CHANNEL='chrome'` before running `npm run check` in PowerShell. Use `msedge` for installed Edge. The tests use a fake camera and a local WebSocket signaling substitute. They never need a physical camera. Test outputs are ignored by Git.
+To use installed Chrome on Windows, set `$env:BROWSER_CHANNEL='chrome'` before running `npm run check` in PowerShell. Use `msedge` for installed Edge. If 4173 is occupied, set `$env:PORT='4368'` as well. The tests use a fake camera and a local WebSocket signaling substitute. They never need a physical camera. Test outputs are ignored by Git.
 
 ## Where to start
 
 - Detection thresholds and failure cases belong in [src/detector.ts](src/detector.ts) and [tests/detector.test.ts](tests/detector.test.ts). Add a failing fixture before tuning the detector. Keep the old cases passing.
 - Pairing is isolated in [src/phone.ts](src/phone.ts). Keep transmission behind explicit approval.
 - The app entry point is [src/main.ts](src/main.ts). Widgets and styles live in [src/studio.ts](src/studio.ts) and [public/studio.css](public/studio.css). Check a phone width and a projector size in both languages.
+- Page annotations and their undo history live in [src/marks.ts](src/marks.ts). Use [src/paint.ts](src/paint.ts) to render the same coordinates on screen and in exports. Keep transient laser trails off the camera and page canvases.
+- Check [tests/browser/teaching.spec.ts](tests/browser/teaching.spec.ts) for synthetic image fixtures, practice sheets, privacy masks and the offline copy.
 - Export behavior lives in [src/output.ts](src/output.ts). Check the actual exported pixels when changing privacy masks.
 - A build produces the static web app and the portable HTML. Always test both. Keep external assets and telemetry out of the default path.
 

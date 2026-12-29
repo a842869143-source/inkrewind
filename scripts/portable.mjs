@@ -8,6 +8,7 @@ export async function portable() {
   const uri = async (file, mime) =>
     'data:' + mime + ';base64,' + (await readFile('dist/' + file)).toString('base64');
   const icon = await uri('icon.svg', 'image/svg+xml');
+  const cat = await uri('ink-cat.webp', 'image/webp');
   const js = await build({
     entryPoints: ['src/main.ts'],
     bundle: true,
@@ -17,7 +18,10 @@ export async function portable() {
     legalComments: 'none',
     target: ['chrome100', 'safari16', 'firefox106'],
   });
-  const source = js.outputFiles[0].text.replaceAll('./icon.svg', icon).trim();
+  const source = js.outputFiles[0].text
+    .replaceAll('./icon.svg', icon)
+    .replaceAll('./ink-cat.webp', cat)
+    .trim();
   if (/<\/script/i.test(source)) throw new Error('Unsafe inline script boundary');
   const hash = createHash('sha256').update(source).digest('base64');
   const css = (await read('studio.css'))
