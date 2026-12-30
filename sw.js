@@ -1,4 +1,4 @@
-const version="1717c0641193", assets=["app.js","app.webmanifest","chunk-27DNDZXZ.js","chunk-6HR5AZRO.js","chunk-7CUN4O5H.js","chunk-GS6BGD3S.js","chunk-HUM7MJMV.js","chunk-MJA2MAVN.js","chunk-NCJZAE7I.js","chunk-PI6NLP5D.js","chunk-SXZN2AHH.js","chunk-XX27G4R2.js","chunk-YGADZAPY.js","chunk-ZHTFVABJ.js","chunk-ZSWFTDNM.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","ink-cat.webp","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
+const version="d4472c0f5908", assets=["app.js","app.webmanifest","chunk-27DNDZXZ.js","chunk-6HR5AZRO.js","chunk-7CUN4O5H.js","chunk-GS6BGD3S.js","chunk-HUM7MJMV.js","chunk-MJA2MAVN.js","chunk-PI6NLP5D.js","chunk-SXZN2AHH.js","chunk-TQCJAY4X.js","chunk-XX27G4R2.js","chunk-YGADZAPY.js","chunk-ZHTFVABJ.js","chunk-ZSWFTDNM.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","ink-cat.webp","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
 // Cache only the published shell. No images, frames, user URLs or signaling requests.
 const prefix = 'inkrewind:' + self.registration.scope + ':';
 const active = prefix + version;
@@ -32,5 +32,25 @@ self.addEventListener('fetch', (event) => {
   if (!known.has(key)) return;
   event.respondWith(
     caches.open(active).then(async (cache) => (await cache.match(key)) || fetch(event.request)),
+  );
+});
+
+// Limit the reply to a boolean and this registration's own published assets.
+// The UI must not advertise offline use after a cache entry has been evicted.
+self.addEventListener('message', (event) => {
+  const port = event.ports[0];
+  if (event.data !== 'inkrewind:offline-status' || !port) return;
+  event.waitUntil(
+    (async () => {
+      try {
+        const cache = await caches.open(active);
+        const present = new Set((await cache.keys()).map((request) => request.url));
+        port.postMessage([...known].every((url) => present.has(url)));
+      } catch {
+        port.postMessage(false);
+      } finally {
+        port.close();
+      }
+    })(),
   );
 });

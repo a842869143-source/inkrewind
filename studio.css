@@ -3843,6 +3843,30 @@ dialog.pdf-dialog {
 #readName {
   margin-bottom: 4px;
 }
+#recoverDemo {
+  margin-inline: auto;
+  min-height: 30px;
+  padding: 0 4px;
+  color: var(--accent);
+  font-size: 0.84rem;
+  gap: 5px;
+}
+#recoverDemo .icon {
+  width: 15px;
+  height: 15px;
+}
+#sampleStatus {
+  font-size: 0.91rem;
+  color: var(--muted);
+}
+.sample-options {
+  flex-wrap: wrap;
+}
+@media (max-width: 395px) {
+  .sample-options button {
+    flex: 1 1 100%;
+  }
+}
 .lesson-strip {
   background: var(--desk);
   border-radius: 11px;
@@ -3970,7 +3994,12 @@ dialog.pdf-dialog {
     padding-top: 5px;
     padding-bottom: 14px;
   }
-  .class-dialog .lesson-strip {
+  .class-dialog:not(.sample-dialog) .lesson-strip {
+    display: none;
+  }
+}
+@media (max-height: 499px) {
+  .sample-dialog .lesson-strip {
     display: none;
   }
 }
@@ -4311,6 +4340,17 @@ dialog.tools-dialog[open] {
   display: flex;
   flex-direction: column;
 }
+.tools-dialog .modal-head {
+  flex: none;
+}
+#offlineStatus {
+  margin-inline-start: auto;
+  font-weight: 570;
+  color: var(--muted);
+}
+#offlineStatus[data-status='ready'] {
+  color: var(--accent);
+}
 .tools-dialog .modal-body {
   padding: 10px 15px 13px;
   min-height: 0;
@@ -4456,15 +4496,34 @@ dialog.tools-dialog[open] {
     gap: 6px;
   }
 }
-@media (max-height: 410px) {
+@media (max-width: 370px) {
   .tools-dialog .modal-head {
-    display: none;
+    padding-inline: 12px 6px;
+    gap: 6px;
+  }
+  .tools-dialog .modal-head h2 {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 410px) {
+  /* Landscape touch users still need a way to close the dialog. */
+  .tools-dialog .modal-head {
+    padding-block: 2px 0;
+  }
+  .tools-dialog .modal-head h2 {
+    font-size: 1rem;
+  }
+  .tools-dialog .modal-body {
+    padding-block: 3px 6px;
+  }
+  #toolGuide {
+    margin-top: 4px;
   }
   dialog.tools-dialog[open] {
     max-height: calc(100dvh - 8px);
   }
   #toolList:not([hidden]) {
-    max-height: calc(100dvh - 140px);
+    max-height: calc(100dvh - 168px);
   }
 }
 
