@@ -3,7 +3,7 @@ import { classroomTools } from './commands.ts';
 import { curtain } from './curtain.ts';
 import { editFrame } from './trim.ts';
 import { arrangePages, paper } from './arrange.ts';
-import { bytes, pageLimit, byteLimit, saveClass } from './desk-files.ts';
+import { bytes, pageLimit, byteLimit, recoverSample, saveClass } from './desk-files.ts';
 import { importMedia } from './import.ts';
 import { layers } from './paint.ts';
 import { Notes, answers, sampleAnswers, fitPoint, rectangle, type Point } from './marks.ts';
@@ -19,7 +19,7 @@ import {
   type Frame,
   type Page,
 } from './capture.ts';
-import { worksheet, turn } from './demo.ts';
+import { editedExample, worksheet, turn } from './demo.ts';
 import {
   button as btn,
   el,
@@ -53,6 +53,7 @@ let browsing: Frame | undefined;
 let selected: Page | undefined;
 let pinned: Frame[] = [];
 const examplePages = new WeakMap<Blob, number>();
+let samplePosition = 0;
 let demoIndex = 1;
 let demoTime = 0;
 let lessonName = '',
@@ -115,7 +116,10 @@ function renderList() {
   btn('export').disabled = !book.length || (source === 'demo' && busy);
   list.hidden = !book.length;
   el('empty').hidden = !!book.length;
-  el('hint').textContent =
+  const recover = !demo && books.demo.length > 0;
+  btn('recoverDemo').hidden = !recover;
+  el('hintLabel').hidden = recover;
+  el('hintLabel').textContent =
     source === 'demo'
       ? t('示例与正式课堂分开保存', 'Sample pages stay separate')
       : t('关闭前请保存课件或导出', 'Save or export before closing');
@@ -631,7 +635,7 @@ function stop() {
   btn('play').hidden = cameraPicker.hidden = true;
   btn('stop').hidden = true;
   btn('finish').hidden = false;
-  el('hint').textContent = t(
+  el('hintLabel').textContent = t(
     '可补存最后一帧，导出后点「下课清除」。',
     'Save the last frame if needed. Export before ending the lesson.',
   );
@@ -696,6 +700,23 @@ async function cameraOptions() {
   }
 }
 
+function leaveExample() {
+  if (source !== 'demo') return;
+  demoSheets = [];
+  if (!editedExample(books.demo, examplePages)) {
+    books.demo.length = 0;
+    return;
+  }
+  samplePosition = Math.max(0, selected ? books.demo.indexOf(selected) : books.demo.length - 1);
+  for (const page of books.demo) page.notes.revealed.clear();
+  toast(
+    t(
+      '示例修改仍在本标签。点放大镜，搜索「取回示例页」。',
+      'Your edits are still in this tab. Find “Recover sample pages” in Tools.',
+    ),
+  );
+}
+
 async function begin(
   kind: 'phone' | 'file' | 'camera',
   media: MediaStream | File,
@@ -706,6 +727,7 @@ async function begin(
   detach();
   el('latestCaption').textContent = t('当前画面', 'Current view');
   if (source === 'demo') forgetDeleted();
+  leaveExample();
   source = kind;
   surface.setAttribute('aria-label', t('实时画面', 'Live view'));
   rotation = 0;
@@ -798,14 +820,19 @@ btn('stop').onclick = btn('stopReview').onclick = stop;
 btn('finish').onclick = () =>
   confirmAction(
     t('结束这堂课？', 'End this lesson?'),
-    t(
-      '已存页面和回看缓存都会从本次会话中移除。请确保先导出需要的内容。',
-      'Remove this lesson’s pages and rewind frames from the session. Export anything you need first.',
-    ),
+    books.demo.length
+      ? t(
+          '本课页面、改过的示例页和回看缓存都会移除。请先保存需要的课件。',
+          'This clears the lesson, edited sample pages and rewind frames. Save anything you need first.',
+        )
+      : t(
+          '已存页面和回看缓存都会从本次会话中移除。请确保先导出需要的内容。',
+          'Remove this lesson’s pages and rewind frames from the session. Export anything you need first.',
+        ),
     t('清除并返回示例', 'Clear and return to demo'),
     () => {
       forgetDeleted();
-      books.lesson.length = 0;
+      books.demo.length = books.lesson.length = 0;
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
       location.reload();
     },
@@ -813,6 +840,7 @@ btn('finish').onclick = () =>
 function prepareBook() {
   if (source !== 'demo' && (source !== 'stopped' || session.reel.frames.length)) return;
   requestSerial++;
+  leaveExample();
   forgetDeleted();
   comparing = false;
   fixed = undefined;
@@ -841,6 +869,7 @@ function receive(incoming: Page[], current: number, title?: string) {
   prepareBook();
   if (!book.length) lessonName = title || '';
   book.push(...incoming);
+  if (incoming === books.demo) books.demo = [];
   if (lens.active()) zoom(false);
   tools.stop();
   fixed = undefined;
@@ -874,6 +903,21 @@ const cancelImport = importMedia({
     return true;
   },
 });
+btn('recoverDemo').onclick = () => {
+  if (source === 'demo' || !books.demo.length) return;
+  const sample = books.demo;
+  recoverSample(
+    sample,
+    () =>
+      saveClass(sample, samplePosition, exampleName || t('示例讲义', 'Sample lesson'), (name) => {
+        exampleName = name;
+      }),
+    () => {
+      // receive checks capacity again in case a live page arrived during the preview.
+      return sample === books.demo && receive(sample, samplePosition, exampleName);
+    },
+  );
+};
 btn('saveLesson').onclick = () => {
   const book = pages();
   saveClass(
@@ -1004,7 +1048,7 @@ window.addEventListener('pagehide', () => {
   if (running()) stop();
 });
 window.addEventListener('beforeunload', (e) => {
-  if (books.lesson.length) {
+  if (books.lesson.length || editedExample(books.demo, examplePages)) {
     e.preventDefault();
     e.returnValue = true;
   }

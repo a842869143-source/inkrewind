@@ -9,7 +9,7 @@ const dest = 'dist/';
 await mkdir(dest, { recursive: true });
 const define = await pdfAssets();
 const result = await build({
-  define,
+  define: { ...define, __WEB__: 'true' },
   entryPoints: { app: 'src/main.ts' },
   bundle: true,
   outdir: dest,
@@ -95,4 +95,4 @@ for (const name of await readdir(dest)) {
   if (/^chunk-[A-Z0-9]{8}\.js$/.test(name) && !assets.includes(name)) await unlink(dest + name);
 }
 console.log('Built ' + version);
-await portable(define);
+await portable({ ...define, __WEB__: 'false' });

@@ -1,4 +1,31 @@
-import { canvas } from './capture.ts';
+import { canvas, type Page } from './capture.ts';
+import { sampleAnswers } from './marks.ts';
+
+// Viewing the quiz, flipping paper and revealing a built-in answer must stay
+// disposable. Keep only work that the teacher could not simply reopen.
+export function editedExample(pages: readonly Page[], samples: WeakMap<Blob, number>) {
+  return pages.some((page, position) => {
+    const index = samples.get(page.image);
+    if (page.masks.length || index === undefined) return true; // includes a crop or new sheet
+    if (page.kind === 'example' && (pages.length !== 3 || index !== position)) return true;
+    const marks = page.notes.marks;
+    if (!marks.length && page.kind !== 'example') return false;
+    const preset = sampleAnswers(index);
+    return (
+      marks.length !== preset.length ||
+      marks.some((mark, i) => {
+        const p = preset[i];
+        return (
+          mark.kind !== 'question' ||
+          mark.x !== p.x ||
+          mark.y !== p.y ||
+          mark.w !== p.w ||
+          mark.h !== p.h
+        );
+      })
+    );
+  });
+}
 
 // Three original, printable geometry notes. They feed the classroom detector
 // just like a camera does. A square on a side of length n has n × n cells.

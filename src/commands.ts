@@ -1,5 +1,8 @@
 import { icon, type Icon } from './icons.ts';
 import { button, el, input, modal, t, repo } from './ui.ts';
+import { showOfflineStatus } from './offline-status.ts';
+
+declare const __WEB__: boolean;
 
 type Tool = [id: string, symbol: Icon, name: string, detail: string, key?: string];
 const tools: Tool[] = [
@@ -16,6 +19,15 @@ const tools: Tool[] = [
     t('保存课件', 'Save an editable lesson'),
     t('下次打开 .inkrewind 接着讲', 'Keep your pages and editable ink in one file'),
     'Ctrl S',
+  ],
+  [
+    'recoverDemo',
+    'book',
+    t('取回示例页', 'Recover sample pages'),
+    t(
+      '将修改过的示例另存，或添加到本课',
+      'Save edited sample pages separately or add them to this lesson',
+    ),
   ],
   [
     'arrange',
@@ -133,7 +145,7 @@ export function classroomTools() {
       : './notices.txt';
   const help = button('help');
   help.setAttribute('aria-keyshortcuts', 'Control+k Meta+k /');
-  help.onclick = () => {
+  help.onclick = (event) => {
     let active = 0;
     const dlg = modal(
       t('课堂工具', 'Classroom tools'),
@@ -173,6 +185,8 @@ export function classroomTools() {
 <p><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a>　<a href="${noticeLink}" target="_blank" rel="noopener">${t('开源许可', 'Licenses')}</a></p></details>`,
     );
     dlg.classList.add('tools-dialog');
+    // Offline copies already embed the complete app and never register a worker.
+    if (__WEB__) showOfflineStatus(dlg);
     const find = input('findTool'),
       list = el('toolList'),
       guide = el<HTMLDetailsElement>('toolGuide');
@@ -205,6 +219,7 @@ export function classroomTools() {
         const aliases: Record<string, string> = {
           arrange: '白纸 方格纸 空白 草稿纸 blank worksheet grid scratch',
           file: '导入 讲义 import png jpg 视频 图片 .inkrewind',
+          recoverDemo: '找回 恢复 示例课件 演算纸 restore demo changes',
           curtain: '倒计时 timer break',
           question: '遮挡 揭晓 reveal 答案 quiz',
           export: '练习 讲解版 download jpg',
@@ -265,6 +280,7 @@ export function classroomTools() {
     };
     find.onfocus = () => (guide.open = false);
     refresh();
-    find.focus();
+    // On a touch screen, let the teacher tap a tool without the keyboard covering it.
+    if ((event as PointerEvent).pointerType !== 'touch') find.focus();
   };
 }

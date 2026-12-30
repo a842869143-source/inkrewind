@@ -125,6 +125,40 @@ export function saveClass(
   };
 }
 
+// Only a deliberate action can bring the example into a real classroom.
+// A separate download is still possible if the current lesson is full.
+export function recoverSample(pages: readonly Page[], saveCopy: () => void, append: () => boolean) {
+  const dlg = modal(
+    t('取回示例页', 'Recover sample pages'),
+    `<div class="lesson-strip" aria-hidden="true"></div>
+    <p>${t(
+      '你改过的示例共 ' + pages.length + ' 页。可以单独保存，也可以加到本课末尾。答案会重新盖住。',
+      'Your edited sample has ' +
+        pageCount(pages.length) +
+        '. Save a copy or add it to the end of this lesson with answers covered.',
+    )}</p>
+    <p id="sampleStatus" role="status">${t('刷新或关闭标签后无法取回。', 'Available only until you reload or close this tab.')}</p>
+    <div class="row end sample-options">
+      ${action('saveSample', 'lesson', t('单独保存', 'Save separately'), 'border')}
+      ${action('addSample', 'plus', t('添加到本课', 'Add to lesson'), 'primary')}
+    </div>`,
+  );
+  dlg.classList.add('class-dialog', 'sample-dialog');
+  film(dlg.querySelector('.lesson-strip')!, pages);
+  button('saveSample').onclick = () => {
+    dlg.close();
+    saveCopy();
+  };
+  button('addSample').onclick = () => {
+    if (append()) dlg.close();
+    else
+      el('sampleStatus').textContent = t(
+        '本课空间不足，请单独保存或先整理页面。',
+        'No room in this lesson. Save separately or free some space first.',
+      );
+  };
+}
+
 export async function readClass(file: File, desk: DeskFiles) {
   const cancel = new AbortController();
   const dlg = modal(
@@ -352,7 +386,8 @@ export async function readPdf(file: File, desk: DeskFiles) {
           return;
         }
         dlg.close();
-        toast(t('已导入 ' + frames.length + ' 页讲义', 'Imported ' + pageCount(frames.length)));
+        if (el('toast').hidden)
+          toast(t('已导入 ' + frames.length + ' 页讲义', 'Imported ' + pageCount(frames.length)));
       } catch (e) {
         if (!dlg.open) return;
         lock(false);

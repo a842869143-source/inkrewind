@@ -7,6 +7,7 @@
 | Action | Data and lifetime |
 | --- | --- |
 | Open the web app | The site host receives ordinary website requests. A service worker caches a fixed list of app assets under this site’s scope. Local storage can remember the language and light or dark appearance. InkRewind has no analytics SDK, account service or application database. |
+| Switch from a sample to your own materials | Edited sample pages stay separate in this tab until you reload, close it, or use End & clear. In Tools, choose Recover sample pages to save a copy or append them explicitly. Opening a quiz and revealing answers alone does not retain a copy. |
 | Start camera | Only after the user acts, the browser requests video with audio disabled. An off-screen canvas and in-memory JPEG stills support rewind. The app makes no continuous recording. |
 | Import a sheet | A file picker, drop or paste action supplies the image. The browser decodes PNG, JPEG and WebP, adds a white backing and encodes a new JPEG. File names and source metadata stay out of the book. Images are limited to 32 MiB each, at least 16 pixels on each side and a 6∶1 aspect ratio in either direction. The longest edge is capped at 2048 pixels. |
 | Open a PDF | Choose one unlocked PDF up to 32 MiB. PDF.js receives bytes from this device. A local worker renders the preview and selected pages using packaged resources and system fonts. Only the final raster pages enter the lesson. Missing fonts, unusual scans and unsupported PDF features can change the result. Verify the preview. |
@@ -21,6 +22,8 @@
 | Export | Only checked, saved pages enter a new file. A PDF has one raster image per page. There is no OCR, hidden text, input filename or embedded source video. A download or a target chosen in the system share sheet is outside the app’s control. |
 | Share app | Builds a public example URL from the site directory, language and a fixed demo or quiz fragment. It never encodes your worksheet, notes or query string. On localhost and in the portable build, this points to the public demo. |
 | End & clear | After Stop, confirm this action to discard the lesson and reload the app. The example will reappear. Browsers control memory reclamation, tab restoration and download history. This is not secure erasure. |
+
+Open Classroom tools to check offline readiness. The active service worker checks the app files in its own cache and returns only a yes or no. The browser can clear those files later. Save the lesson separately and bring the single-file edition for a computer you have never used.
 
 The single-file edition contains its interface fonts, code, local PDF worker, character maps and library notices. Its Content Security Policy disallows network connections. Opening an external link is still your choice.
 
@@ -38,8 +41,10 @@ The single-file edition contains its interface fonts, code, local PDF worker, ch
 - 先用虚构题目试拍。不要把配对码展示给全班。核对两端数字，确认是自己的设备再接收。
 - 导入一份无密码 PDF 最多 32 MiB。课内最多保存 80 页，图像和预览共用 48 MiB。特殊字体或扫描件请先检查预览。
 - 回看时仍在采集。「清空」只清除已存列表，时间条仍可回看。用完请点「结束 → 下课清除」。
+- 从改过的示例转到正式课堂，示例只暂存在本标签。点放大镜搜索「取回示例页」，可单独保存或加入本课。清空本课列表仍可取回示例。刷新、关闭标签或下课清除后无法再取回。
 - 「遮答案」可随时揭晓，只适合做题。练习版会重新留白，讲解版和原稿显示答案。姓名、人脸等隐私请用「遮住姓名」，每个版本都会保留这一层。
 - 课件保存笔迹和可揭晓的答案。发作业请导出练习版并复查每一页。课件名也不要包含姓名。裁剪或删除后可短暂撤销，撤销副本只留在本标签页。
 - 按 H 遮屏暂停采集，但本机相机仍连接，配对手机可能仍在传送画面。需要断开时请点停止采集。
 - 遮挡只影响当前已存页。导出前逐张检查所有勾选页。已经下载或分享的文件由你管理。
+- 网页版点放大镜，等「已可离线」出现再断网。此提示只核对当时的应用缓存，浏览器之后仍可能清理。课件请另存。
 - 需要全程离线时，提前下载单文件版。学校网络不允许配对时，用单文件里的本机摄像头、PDF、课件、图片或视频即可。

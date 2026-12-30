@@ -254,3 +254,92 @@ test('double clicking an answer zooms the worksheet without giving away the answ
   await page.locator('#review').click({ position: { x: r.width * 0.63, y: r.height * 0.51 } });
   await expect.poll(() => pixel(page, 0.63, 0.51)).not.toEqual([255, 232, 149]);
 });
+
+const protectsEdits = (page: Page) =>
+  page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+test('a reveal is disposable, but edited samples can be saved separately or appended once', async ({
+  page,
+}) => {
+  await lesson(page);
+  await page.locator('#revealNext').click();
+  expect(await protectsEdits(page)).toBe(false);
+  await page.locator('#draw').click();
+  await drag(page, [0.61, 0.84], [0.81, 0.84]);
+  await expect(page.locator('#undoNote')).toBeEnabled();
+  expect(await protectsEdits(page)).toBe(true);
+  await page.locator('#redact').click();
+  await drag(page, [0.04, 0.04], [0.21, 0.18]);
+  await page.locator('#videoFile').setInputFiles('public/icon-192.png');
+  await expect(page.locator('#reviewTitle')).toHaveText('1 / 1');
+  const first = await page.locator('#saved img').first().getAttribute('src');
+  await page.locator('#recoverDemo').click();
+  await expect(page.locator('.lesson-strip img')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#saved li')).toHaveCount(1);
+  await page.locator('#recoverDemo').click();
+  await page.locator('#saveSample').click();
+  await expect(page.locator('#fileStatus')).toHaveText('3 pages');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#writeClass').click(),
+  ]);
+  const data = await readFile(await download.path());
+  const index = JSON.parse(data.subarray(12, 12 + data.readUInt32LE(4)).toString());
+  expect(index.pages).toHaveLength(3);
+  expect(index.current).toBe(1);
+  await expect(page.locator('#saved li')).toHaveCount(1);
+  await page.locator('#recoverDemo').click();
+  await page.locator('#addSample').click();
+  await expect(page.locator('#recoverDemo')).toBeHidden();
+  await expect(page.locator('#reviewTitle')).toHaveText('3 / 4');
+  expect((await page.locator('#saved img').first().getAttribute('src')) === first).toBe(true);
+  await expect.poll(async () => Math.max(...(await pixel(page, 0.1, 0.1)))).toBeLessThan(55);
+  await page.locator('#question').click();
+  await expect(page.locator('#progress')).toHaveText('0 / 3');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#tool-recoverDemo')).toHaveCount(0);
+});
+test('an untouched quiz never gets mixed into the teacher’s lesson', async ({ page }) => {
+  await lesson(page);
+  await page.locator('#revealNext').click();
+  await page.locator('#videoFile').setInputFiles('public/icon-192.png');
+  await expect(page.locator('#reviewTitle')).toHaveText('1 / 1');
+  await expect(page.locator('#recoverDemo')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#tool-recoverDemo')).toHaveCount(0);
+});
+test('edited samples remain available on a full offline desk and are forgotten at the end', async ({
+  page,
+}) => {
+  await lesson(page, true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator('#arrange').click();
+  await page.locator('#arrangeGrid').click();
+  await expect(page.locator('#reviewTitle')).toHaveText('3 / 4');
+  const image = await readFile('public/icon-192.png');
+  await page
+    .locator('#videoFile')
+    .setInputFiles(
+      Array.from({ length: 80 }, (_, i) => ({
+        name: i + '.png',
+        mimeType: 'image/png',
+        buffer: image,
+      })),
+    );
+  await expect(page.locator('#saved li')).toHaveCount(80, { timeout: 12000 });
+  await page.keyboard.press('Control+k');
+  await page.locator('#findTool').fill('recover');
+  await page.keyboard.press('Enter');
+  await page.locator('#addSample').click();
+  await expect(page.locator('#sampleStatus')).toContainText('No room');
+  await expect(page.locator('#saved li')).toHaveCount(80);
+  await page.locator('#saveSample').click();
+  await expect(page.locator('#fileStatus')).toHaveText('4 pages');
+  await page.keyboard.press('Escape');
+  await page.locator('#returnLive').click();
+  await expect(page.locator('dialog[open]')).toContainText('edited sample');
+  await page.locator('#ok').click();
+  await expect(page.locator('#progress')).toHaveText('0 / 3');
+  expect(await protectsEdits(page)).toBe(false);
+  await expect(page.locator('#recoverDemo')).toBeHidden();
+});

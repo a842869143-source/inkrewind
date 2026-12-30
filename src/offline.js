@@ -33,3 +33,23 @@ self.addEventListener('fetch', (event) => {
     caches.open(active).then(async (cache) => (await cache.match(key)) || fetch(event.request)),
   );
 });
+
+// Limit the reply to a boolean and this registration's own published assets.
+// The UI must not advertise offline use after a cache entry has been evicted.
+self.addEventListener('message', (event) => {
+  const port = event.ports[0];
+  if (event.data !== 'inkrewind:offline-status' || !port) return;
+  event.waitUntil(
+    (async () => {
+      try {
+        const cache = await caches.open(active);
+        const present = new Set((await cache.keys()).map((request) => request.url));
+        port.postMessage([...known].every((url) => present.has(url)));
+      } catch {
+        port.postMessage(false);
+      } finally {
+        port.close();
+      }
+    })(),
+  );
+});

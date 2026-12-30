@@ -1,6 +1,6 @@
 {
   "name": "inkrewind",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "A document camera with instant page rewind, in your browser.",
   "private": true,
   "type": "module",

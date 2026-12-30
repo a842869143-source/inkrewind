@@ -123,7 +123,7 @@ export function studio() {
   </div>
   <div id="empty">${icon('stack')}<p>${t('翻页或擦除时，上一张稳定的画面会出现在这里。', 'When you turn a page or wipe the board, the last steady view appears here.')}</p></div>
   <div class="export-footer">
-    <p id="hint"></p>
+    <div id="hint"><span id="hintLabel"></span><button type="button" id="recoverDemo" hidden>${icon('book')}${t('取回示例页', 'Recover sample pages')}${icon('right')}</button></div>
     <button id="tryQuiz" hidden><span class="answer-chip">${icon('question')}</span><span>${t('试试分步揭晓', 'Try a guided quiz')}</span>${icon('right')}</button>
     ${btn('sideBySide', 'split', t('两页同屏', 'Side by side'), 'border')}
     ${btn('export', 'download', t('导出与分享', 'Export & share'), 'primary')}

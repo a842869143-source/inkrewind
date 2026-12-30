@@ -96,7 +96,9 @@ Download the [editable geometry lesson](https://github.com/a842869143-source/ink
 
 **Phone and projector.** Connect both devices to the same Wi-Fi. Choose **Pair phone** on the computer. Scan its private code with your phone. Check that the six digits match before accepting, then keep both tabs open.
 
-**Offline.** Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive. Open it in a current desktop browser to open a lesson, PDF, images or video, or use a local camera. Phone pairing requires the web edition.
+**Offline.** On the web, open the magnifying glass and wait for **Offline ready** before disconnecting. The browser caches the app only. Save your lesson separately.
+
+**On a shared computer.** Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive. Open it in a current desktop browser to open a lesson, PDF, images or video, or use a local camera. Phone pairing requires the web edition.
 
 <p align="center">
   <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo">
@@ -162,6 +164,8 @@ Optional pairing uses [PeerJS Cloud](https://peerjs.com/client/faq) for signalin
 <summary><strong>How do the sample pages work?</strong></summary>
 
 The page-turn demo uses the live detector and keeps separate pages. The quiz opens three illustrated worksheets with three answers covered on each. For a different comparison, select an older thumbnail before choosing **Side by side**. The thumbnail marked **Current** returns to the example. Save that view first to include it in exports.
+
+**Edited the sample and then opened your own PDF or camera?** In the same tab, open Tools and search for **Recover sample pages**. Preview your work, then save it separately or add it to the end of the lesson. Just revealing answers leaves nothing to recover. Reloading, closing the tab or ending and clearing the lesson discards these edits.
 
 The moon button switches the workspace theme. The lesson and exported pages keep their original colors.
 

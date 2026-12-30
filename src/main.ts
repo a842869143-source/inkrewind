@@ -7,7 +7,12 @@ if (location.protocol !== 'file:' && location.hash.startsWith('#pair=')) {
 }
 
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator && isSecureContext) {
-  window.addEventListener('load', () =>
-    navigator.serviceWorker.register('./sw.js').catch(() => {}),
-  );
+  window.addEventListener('load', async () => {
+    // Some embedded contexts expose the property but reject even reading it.
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+    } catch {
+      // The online desk can still work. Tools will report offline access as unverified.
+    }
+  });
 }
