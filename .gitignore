@@ -12,3 +12,6 @@ Thumbs.db
 coverage/
 
 portable/
+
+# Editable classroom files may include answers and personal data.
+*.inkrewind

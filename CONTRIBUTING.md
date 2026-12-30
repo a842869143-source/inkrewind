@@ -4,6 +4,7 @@ A small failed example helps more than a large recording. English and Chinese re
 
 - For a [missed or extra page](https://github.com/a842869143-source/inkrewind/issues/new?template=page.yml), describe the sheet, lighting, device, timing and expected result. Please recreate failures with invented writing. Do not upload classroom material, QR codes, invitations or private addresses.
 - For [camera or pairing problems](https://github.com/a842869143-source/inkrewind/issues/new?template=device.yml), note the browser and whether a standalone camera works on each device.
+- For [lessons and PDFs](https://github.com/a842869143-source/inkrewind/issues/new?template=lesson.yml), give the edition, page range, screen size and steps that fail with the public geometry exercise. Keep original classroom files private.
 - For wording or translations, include which button, screen size and task were unclear.
 
 ## Develop
@@ -18,6 +19,8 @@ npm run check
 
 To use installed Chrome on Windows, set `$env:BROWSER_CHANNEL='chrome'` before running `npm run check` in PowerShell. Use `msedge` for installed Edge. If 4173 is occupied, set `$env:PORT='4368'` as well. The tests use a fake camera and a local WebSocket signaling substitute. They never need a physical camera. Test outputs are ignored by Git.
 
+`npm run check` type-checks the project, runs unit tests, builds both editions, verifies the generated files and runs browser tests. Run `npm run verify` by itself to check an existing build. It checks the offline asset list, generated chunks, embedded resources, notices and the portable script hash. Do not commit `dist/`, `portable/` or personal classroom files.
+
 ## Where to start
 
 - Detection thresholds and failure cases belong in [src/detector.ts](src/detector.ts) and [tests/detector.test.ts](tests/detector.test.ts). Add a failing fixture before tuning the detector. Keep the old cases passing.
@@ -25,6 +28,9 @@ To use installed Chrome on Windows, set `$env:BROWSER_CHANNEL='chrome'` before r
 - The app entry point is [src/main.ts](src/main.ts). Widgets and styles live in [src/studio.ts](src/studio.ts) and [public/studio.css](public/studio.css). Check a phone width and a projector size in both languages.
 - Page annotations and their undo history live in [src/marks.ts](src/marks.ts). Use [src/paint.ts](src/paint.ts) to render the same coordinates on screen and in exports. Keep transient laser trails off the camera and page canvases.
 - Check [tests/browser/teaching.spec.ts](tests/browser/teaching.spec.ts) for synthetic image fixtures, practice sheets, privacy masks and the offline copy.
+- [PDF import](src/pdf.ts) renders selected pages locally. Resources and third-party notices are assembled in [scripts/pdf-assets.mjs](scripts/pdf-assets.mjs). Test the USB edition offline as well as the web app.
+- The [editable lesson format](docs/lesson-format.md) is implemented in [src/lesson.ts](src/lesson.ts). Test saving, reopening, re-editing and corrupt or cancelled imports. Keep name masks permanent and answer covers editable.
+- [Page order](src/arrange.ts), [crop geometry](src/framing.ts) and [screen controls](src/curtain.ts) have separate modules. Preserve the positions of masks on rotations and never reopen the projector screen on a timer.
 - Export behavior lives in [src/output.ts](src/output.ts). Check the actual exported pixels when changing privacy masks.
 - A build produces the static web app and the portable HTML. Always test both. Keep external assets and telemetry out of the default path.
 

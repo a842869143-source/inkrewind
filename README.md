@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Compare two pages</strong> or <a href="https://a842869143-source.github.io/inkrewind/?lang=en#quiz">try a quiz</a>.
+  <strong>Teach from a PDF</strong>&nbsp; · &nbsp;<a href="https://a842869143-source.github.io/inkrewind/?lang=en#quiz">Try a quiz</a>
 </p>
 
 <p align="center">
@@ -33,9 +33,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4">24 s demo</a>&nbsp; ·
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4">24 s demo</a>&nbsp; ·
   <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/lesson-en.pdf">PDF</a>&nbsp; ·
-  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/steps-en.jpg">Long JPG</a>
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/steps-en.jpg">JPG</a>&nbsp; ·
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-en.inkrewind">Lesson</a>
 </p>
 
 In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#demo), click **Turn page**, then **Side by side**. InkRewind puts the 3–4–5 triangle beside the new park problem. The demo needs no camera permission.
@@ -60,19 +61,42 @@ In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#de
   <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/teacher-en.pdf">Teacher PDF</a>
 </p>
 
-**Start with your own problem.** Paste a screenshot, drop an image or choose **Open media**. With a camera running, choose **Hide answers** to save the current frame. Drag boxes over each step in the order you want to reveal it. Only the built-in samples come with boxes already drawn.
+**Use your own problem.** Choose **Open file** and select a PDF. Enter `3, 1-2` to teach page 3 first. You can also paste a screenshot, drop in images or choose **Hide answers** to freeze a camera frame. Draw boxes in the order you want to reveal each step. The built-in quiz already has boxes.
 
-**Teach from the same page.** The laser fades on release. Choose **Annotate** to keep a circle, highlight or arrow on the page while you browse. On a phone, tap the pen icon to find the tools.
+**Mark up a page.** Circle a length, draw an arrow or highlight an equation with **Annotate**. Tap the pen on a phone to find the tools. The laser fades on release. Ink stays on the page. Double-click a detail to zoom in, drag to pan and press `0` to reset.
 
-**Hand it out.** The **Practice** export closes every answer box and removes all ink, even after a reveal. **Lesson** shows the answers and keeps your marks. Use **Cover names** for private details. These masks apply to every version.
+**Hand it out.** **Practice** covers every answer box and removes all ink. **Lesson** shows the answers and keeps your annotations. Use **Cover names** separately for faces and personal details. Check every page before sharing.
+
+## Pick up on a different computer
+
+<p align="center">
+  <a href="https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-en.inkrewind">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-classroom-en.webp">
+      <img width="100%" src="docs/assets/classroom-en.webp" alt="Download the editable lesson. Page 2 is selected in the organizer and its three answers are covered.">
+    </picture>
+  </a>
+</p>
+
+Download the [editable geometry lesson](https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-en.inkrewind) and choose **Open file** in [InkRewind](https://a842869143-source.github.io/inkrewind/?lang=en#demo). It opens on page 2. Press `PageDown` to reveal a step. Draw on the triangle, save your changes and take them to the next classroom.
+
+1. **Arrange the pages.** Press `O` to reorder thumbnails or insert blank or squared paper. Choose **Pin to compare**, then select a second page to show a formula beside a later problem.
+2. **Straighten a sheet.** Select a saved page and press `C` to rotate or trim the margins. Name masks and answer boxes follow the page. The preview warns before dropping strokes that cross the crop. You have up to 12 seconds to undo a crop or deletion before your next edit.
+3. **Save your lesson.** Press `Ctrl S` to download an `.inkrewind` file. It keeps your page order, current page, ink and answer boxes. Answers start covered again. Opening a file appends its pages to any existing lesson.
+
+**Editable lessons contain the answers.** Send students a [practice PDF](https://github.com/a842869143-source/inkrewind/releases/latest/download/practice-en.pdf). Name masks permanently replace the covered pixels in the downloaded lesson. Strokes touching them are removed. [File format and limits](docs/lesson-format.md)
 
 ## Bring it to class
+
+**Start with blank paper.** Use the search icon and type “blank”. On a large screen, choose **Blank page** under the sample thumbnails. Your new lesson starts with one clean sheet.
+
+**Change worksheets or allow thinking time.** Press `H` to cover the screen. Choose 1, 3 or 5 minutes. The screen stays covered when time runs out. Press `H` again or click **Show screen** to return. A camera stays connected while capture pauses.
 
 **Phone as a document camera.** Open [InkRewind](https://a842869143-source.github.io/inkrewind/?lang=en#demo), tap **Start camera** and steady the phone over your paper. A webcam or USB document camera works on a computer, too.
 
 **Phone and projector.** Connect both devices to the same Wi-Fi. Choose **Pair phone** on the computer. Scan its private code with your phone. Check that the six digits match before accepting, then keep both tabs open.
 
-**Offline.** Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive. Open it in a current desktop browser to use a local camera, images or video. Phone pairing requires the web edition.
+**Offline.** Save [InkRewind.html](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind.html) on a USB drive. Open it in a current desktop browser to open a lesson, PDF, images or video, or use a local camera. Phone pairing requires the web edition.
 
 <p align="center">
   <a href="https://a842869143-source.github.io/inkrewind/?lang=en#demo">
@@ -91,14 +115,20 @@ Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share a
 2. **Missed a step?** Hover to preview the last few seconds. Drag back and choose **Save this frame**. Rewind holds up to 20 seconds of stills while the camera keeps running.
 3. **Save the last page manually.** Select a thumbnail to **Cover names**. Check each page, then use **Export & share** for a watermark-free PDF or a long JPG of up to six pages.
 
-**Export before you refresh, change language or close the tab.** Pages live in tab memory. On a shared computer, finish with **Stop → End & clear**.
+**Save or export before you refresh, switch languages or close the tab.** Unsaved pages live in tab memory. On a shared computer, finish with **Stop → End & clear**.
 
 <details>
 <summary><strong>Projector shortcuts</strong></summary>
 
 | Keys | Action |
 | --- | --- |
-| <kbd>←</kbd> <kbd>→</kbd> | Step through saved pages and back to live |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd> | Search for a tool, then press Enter |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>O</kbd> or <kbd>S</kbd> | Open a file or save a lesson |
+| <kbd>O</kbd> <kbd>C</kbd> | Organize pages, crop or rotate the selected page |
+| <kbd>PageDown</kbd> <kbd>PageUp</kbd> | Reveal or reverse one step, then advance or go back a page |
+| <kbd>←</kbd> <kbd>→</kbd> | Browse saved pages. Presentation stops at the last page to avoid showing a live feed |
+| <kbd>H</kbd> | Cover the screen and set a timer. Press again to return |
+| <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> | Zoom in, zoom out or reset |
 | <kbd>F</kbd> <kbd>B</kbd> | Enter presentation, then toggle side by side |
 | <kbd>R</kbd> <kbd>S</kbd> | Rewind, then save the frame |
 | <kbd>L</kbd> <kbd>P</kbd> <kbd>Q</kbd> | Laser, annotate or hide answers |
@@ -109,18 +139,20 @@ Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share a
 </details>
 
 <details>
-<summary><strong>What can the camera miss?</strong></summary>
+<summary><strong>What can the camera miss? How large can my files be?</strong></summary>
 
 Faint pencil, repeated layouts, a partial wipe or a moving camera can fool the detector. Fill the view with the paper or board. Dense images can shorten the rewind window. Rewind works with auto-save off.
 
-**Open media** accepts multiple PNG, JPEG or WebP images, or one video. Image files can be up to 32 MB each. The longest edge is scaled to at most 2048 pixels. Split unusually long screenshots before importing. Videos play muted at normal speed. Codec support depends on the browser.
+**Open file** accepts an unlocked PDF up to 32 MiB. Each selected page becomes an image up to 2048 pixels on the long edge. The original file stays intact. A lesson can hold up to 80 pages with a 48 MiB budget for images and previews. Import large documents in smaller selections.
+
+You can also open multiple PNG, JPEG or WebP images, or one video. Image files can be up to 32 MiB each. The longest edge is scaled to at most 2048 pixels. Split unusually long screenshots before importing. Videos play muted at normal speed. Codec support depends on the browser.
 
 </details>
 
 <details>
 <summary><strong>Privacy, pairing and classroom networks</strong></summary>
 
-Camera, images and video are processed in your browser. InkRewind requests no microphone access. Name masks are flattened into exported pixels. Originals remain in session memory. The live feed, rewind strip and other pages may show the same information. Check each page before sharing.
+Lessons, PDFs, camera frames, images and video are processed in your browser. InkRewind requests no microphone access. Name masks are flattened into exported pixels. Originals remain in session memory. The live feed, rewind strip and other pages may show the same information. Check each page before sharing.
 
 Optional pairing uses [PeerJS Cloud](https://peerjs.com/client/faq) for signaling. It sees connection metadata, including IP addresses. Video travels directly between browsers, with no media relay configured. School Wi-Fi isolation can block pairing. Try a standalone phone or USB camera in that case. [Data handling and limits](docs/privacy.md)
 
@@ -129,7 +161,7 @@ Optional pairing uses [PeerJS Cloud](https://peerjs.com/client/faq) for signalin
 <details>
 <summary><strong>How do the sample pages work?</strong></summary>
 
-The page-turn demo uses the live detector and keeps separate pages. The quiz opens three illustrated worksheets with three answers covered on each. For a different comparison, select an older thumbnail before choosing **Side by side**. **Current view** returns to the example. Save that view first to include it in exports.
+The page-turn demo uses the live detector and keeps separate pages. The quiz opens three illustrated worksheets with three answers covered on each. For a different comparison, select an older thumbnail before choosing **Side by side**. The thumbnail marked **Current** returns to the example. Save that view first to include it in exports.
 
 The moon button switches the workspace theme. The lesson and exported pages keep their original colors.
 
@@ -157,8 +189,8 @@ npm ci
 npm start
 ```
 
-Open [localhost:4173/inkrewind/](http://localhost:4173/inkrewind/). Running `npm run build` produces the static `dist/` site and the self-contained `portable/InkRewind.html`. Serve over HTTPS for camera access on another device.
+Open [localhost:4173/inkrewind/](http://localhost:4173/inkrewind/). Running `npm run build` produces the static `dist/` site and the self-contained `portable/InkRewind.html`. Run `npm run check` for type checking, unit tests, build verification and browser tests. Serve over HTTPS for camera access on another device.
 
-[Contribute and test](CONTRIBUTING.md) · [Report a missed page](https://github.com/a842869143-source/inkrewind/issues/new?template=page.yml) · [MIT license](LICENSE)
+[Contribute and test](CONTRIBUTING.md) · [Report a missed page](https://github.com/a842869143-source/inkrewind/issues/new?template=page.yml) · [Report a lesson or PDF problem](https://github.com/a842869143-source/inkrewind/issues/new?template=lesson.yml) · [MIT license](LICENSE)
 
 Please recreate problems with invented examples. Keep student work and private pairing codes out of issues.

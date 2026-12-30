@@ -3,13 +3,14 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-export async function portable() {
+export async function portable(define) {
   const read = (file) => readFile('dist/' + file, 'utf8');
   const uri = async (file, mime) =>
     'data:' + mime + ';base64,' + (await readFile('dist/' + file)).toString('base64');
   const icon = await uri('icon.svg', 'image/svg+xml');
   const cat = await uri('ink-cat.webp', 'image/webp');
   const js = await build({
+    define,
     entryPoints: ['src/main.ts'],
     bundle: true,
     format: 'iife',
@@ -31,7 +32,7 @@ export async function portable() {
   const policy =
     "default-src 'none'; script-src 'sha256-" +
     hash +
-    "'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'";
+    "' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'";
   const notices = (await read('notices.txt')).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const html = (await read('index.html'))
     .replace(

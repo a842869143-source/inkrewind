@@ -19,11 +19,11 @@
 :root {
   color-scheme: light;
   --paper: #fff;
-  --desk: #eaf1ea;
-  --grid: #53806814;
+  --desk: #e8f0ed;
+  --grid: #32665710;
   --laser: #cb3d2a;
   --pencil: #95660b;
-  --ink: #182d32;
+  --ink: #142f34;
   --secondary: #344b50;
   --muted: #5a6c71;
   --line: #dce4e5;
@@ -31,7 +31,7 @@
   --soft: #f1f5f5;
   --hover: #e8efef;
   --active-bg: #e1f3ee;
-  --accent: #066b5b;
+  --accent: #096757;
   --press: #07534c;
   --on-accent: #fff;
   --mark: #0a8978;
@@ -39,7 +39,7 @@
   --danger: #b94438;
   --focus: #008978;
   --floating: 0 2px 5px #20262610, 0 1px 2px #20262612;
-  --elevation: 0 20px 40px -12px #19201e20, 0 6px 16px #19201e10, 0 1px 2px #19201e20;
+  --elevation: 0 18px 32px -16px #182e262b, 0 5px 14px #182e2610, 0 1px 2px #182e2621;
   --bar: 68px;
   --pad: clamp(18px, 1.85vw, 36px);
   --tray: clamp(258px, 21vw, 342px);
@@ -62,7 +62,7 @@
   color-scheme: dark;
   --paper: #182022;
   --desk: #101619;
-  --grid: #8daaa317;
+  --grid: #8daaa310;
   --laser: #ff9681;
   --pencil: #f4c35a;
   --ink: #f1f7f8;
@@ -504,9 +504,31 @@ button.demo-btn:not(:disabled):hover {
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
+  pointer-events: auto;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 4px;
+  --controls: 34px;
+  border-radius: 11px;
+}
+#zoomHint button {
+  color: #fff;
+}
+#zoomHint button:enabled:hover {
+  background: #ffffff25;
+}
+#zoomHint #zoomValue {
+  padding: 0 5px;
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
+}
+#zoomHint > span {
+  margin: 0 9px;
+  color: #cbdfdc;
 }
 #stage.zoomed canvas {
-  transform: scale(2);
+  transform: scale(var(--magnification, 2));
   cursor: grab;
   touch-action: none;
 }
@@ -2688,7 +2710,7 @@ body.projecting {
 }
 .brand {
   font-family: Fraunces, Georgia, serif;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   font-weight: 720;
   font-size: 1.62rem;
 }
@@ -2697,8 +2719,7 @@ body.projecting {
   font-size: 0.96rem;
 }
 :root[data-theme='dark'] .brand img {
-  background: #92dec5;
-  border-radius: 50%;
+  filter: drop-shadow(0 0 1px #fafffd) drop-shadow(0 1px 2px #acc9b83f);
 }
 #workspace {
   container: desk / inline-size;
@@ -2707,7 +2728,7 @@ body.projecting {
   background-image:
     linear-gradient(to right, var(--grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-size: 28px 28px;
 }
 #stage canvas {
   border-radius: 5px;

@@ -8,7 +8,11 @@
 | --- | --- |
 | Open the web app | The site host receives ordinary website requests. A service worker caches a fixed list of app assets under this site’s scope. Local storage can remember the language and light or dark appearance. InkRewind has no analytics SDK, account service or application database. |
 | Start camera | Only after the user acts, the browser requests video with audio disabled. An off-screen canvas and in-memory JPEG stills support rewind. The app makes no continuous recording. |
-| Import a sheet | A file picker, drop or paste action supplies the image. The browser decodes PNG, JPEG and WebP, adds a white backing and encodes a new JPEG. File names and source metadata stay out of the book. Images are limited to 32 MB each, at least 16 pixels on each side and a 6∶1 aspect ratio in either direction. The longest edge is capped at 2048 pixels. |
+| Import a sheet | A file picker, drop or paste action supplies the image. The browser decodes PNG, JPEG and WebP, adds a white backing and encodes a new JPEG. File names and source metadata stay out of the book. Images are limited to 32 MiB each, at least 16 pixels on each side and a 6∶1 aspect ratio in either direction. The longest edge is capped at 2048 pixels. |
+| Open a PDF | Choose one unlocked PDF up to 32 MiB. PDF.js receives bytes from this device. A local worker renders the preview and selected pages using packaged resources and system fonts. Only the final raster pages enter the lesson. Missing fonts, unusual scans and unsupported PDF features can change the result. Verify the preview. |
+| Save or open a lesson | An [editable lesson](lesson-format.md) contains the title, current page, ordered JPEGs and marks, including revealable answers. It omits rewind frames, original files, pairing information and undo history. Name masks are burned into the images. Strokes that might touch those masks are removed. Opening the file starts with answers covered. A lesson can contain up to 80 pages. Images and previews share 48 MiB on the desk. |
+| Organize, crop or remove | Reordering changes the in-memory book. Cropping creates a new raster for this page and keeps the remaining covers. Cropping or removing a page may leave an undo copy in this tab for up to 12 seconds. Dismiss the undo notice or clear the session to discard that option. A camera frame may still be available in rewind. |
+| Hide the screen | The curtain covers the app and pauses new frame collection on this desk. A local video is paused. A connected camera remains active and a paired phone may still transmit video. Use Stop to disconnect. The timer never reopens the screen by itself. |
 | Open video | A browser object URL refers to the selected local file. Playback is muted. Only rendered frames enter the rewind and export path. The original file is unaffected. |
 | Review pages | While the source is running it keeps capturing even in review. Rewind can hold an additional fixed set of frames while you scrub. Stopping the source leaves pages and recent stills available for export. Clearing the page list leaves the rewind strip intact. |
 | Annotate | The first edit on a live or rewind frame pins a saved page. Pen, highlighter, arrows and answer boxes live in this tab, with up to 256 marks and 64 undo operations per page. A laser trail lives on a temporary overlay and disappears on release. |
@@ -18,7 +22,7 @@
 | Share app | Builds a public example URL from the site directory, language and a fixed demo or quiz fragment. It never encodes your worksheet, notes or query string. On localhost and in the portable build, this points to the public demo. |
 | End & clear | After Stop, confirm this action to discard the lesson and reload the app. The example will reappear. Browsers control memory reclamation, tab restoration and download history. This is not secure erasure. |
 
-The single-file edition contains its fonts, code and library notices. Its Content Security Policy disallows network connections. Opening an external link is still your choice.
+The single-file edition contains its interface fonts, code, local PDF worker, character maps and library notices. Its Content Security Policy disallows network connections. Opening an external link is still your choice.
 
 ## Optional phone pairing
 
@@ -32,7 +36,10 @@ The single-file edition contains its fonts, code and library notices. Its Conten
 
 - 先取得拍摄许可，检查学校对个人设备和外部连接的要求。尽量只拍自己的纸面或白板。
 - 先用虚构题目试拍。不要把配对码展示给全班。核对两端数字，确认是自己的设备再接收。
+- 导入一份无密码 PDF 最多 32 MiB。课内最多保存 80 页，图像和预览共用 48 MiB。特殊字体或扫描件请先检查预览。
 - 回看时仍在采集。「清空」只清除已存列表，时间条仍可回看。用完请点「结束 → 下课清除」。
 - 「遮答案」可随时揭晓，只适合做题。练习版会重新留白，讲解版和原稿显示答案。姓名、人脸等隐私请用「遮住姓名」，每个版本都会保留这一层。
+- 课件保存笔迹和可揭晓的答案。发作业请导出练习版并复查每一页。课件名也不要包含姓名。裁剪或删除后可短暂撤销，撤销副本只留在本标签页。
+- 按 H 遮屏暂停采集，但本机相机仍连接，配对手机可能仍在传送画面。需要断开时请点停止采集。
 - 遮挡只影响当前已存页。导出前逐张检查所有勾选页。已经下载或分享的文件由你管理。
-- 需要全程离线时，提前下载单文件版。学校网络不允许配对时，用本机摄像头、图片或本地视频即可。
+- 需要全程离线时，提前下载单文件版。学校网络不允许配对时，用单文件里的本机摄像头、PDF、课件、图片或视频即可。

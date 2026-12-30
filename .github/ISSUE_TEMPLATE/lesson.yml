@@ -1,0 +1,38 @@
+name: Lesson, PDF or presentation · 课件、PDF 或投影
+description: Report a problem with pages, editing, opening a lesson or sharing a handout.
+title: '[Lesson] '
+body:
+  - type: markdown
+    attributes:
+      value: 'Use the built-in geometry lesson or an invented example. 请用内置题或虚构材料复现，勿上传学生作业、课件原件、姓名或配对信息。'
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and version / 浏览器、设备及版本
+      placeholder: 'Chrome on Windows, v0.5.0'
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition / 使用方式
+      options:
+        - Web / 网页版
+        - Offline HTML / 离线单文件
+        - Self-hosted / 自行部署
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the file type, page numbers and command names. 请写明文件类型、页码、使用的工具或快捷键。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result / 预期与实际结果
+      description: 'For layout issues, mention screen size and orientation. 界面问题请注明屏幕尺寸和横竖屏。'
+    validations:
+      required: true

@@ -1,12 +1,15 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { portable } from './portable.mjs';
+import { pdfAssets, pdfNotices } from './pdf-assets.mjs';
 import { copyFile, readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
 const dest = 'dist/';
 await mkdir(dest, { recursive: true });
+const define = await pdfAssets();
 const result = await build({
+  define,
   entryPoints: { app: 'src/main.ts' },
   bundle: true,
   outdir: dest,
@@ -20,10 +23,15 @@ const result = await build({
   logLevel: 'info',
 });
 const assets = Object.keys(result.metafile.outputs).map((x) => basename(x));
+const sheets = ['studio.css', 'lessons.css', 'arrange.css'];
 for (const file of await readdir('public')) {
+  if (sheets.includes(file)) continue;
   await copyFile('public/' + file, dest + file);
   assets.push(file);
 }
+const css = await Promise.all(sheets.map((name) => readFile('public/' + name, 'utf8')));
+await writeFile(dest + 'studio.css', css.join('\n'));
+assets.push('studio.css');
 for (const [file, pkg] of Object.entries({
   'fraunces.woff2': '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2',
   'jakarta.woff2':
@@ -67,7 +75,7 @@ for (const name of Array.from(modules).sort()) {
     ' -----\n' +
     (await readFile(folder + '/' + file, 'utf8'));
 }
-await writeFile(dest + 'notices.txt', notices);
+await writeFile(dest + 'notices.txt', notices + (await pdfNotices()));
 assets.push('notices.txt');
 const sw = await readFile('src/offline.js', 'utf8');
 const hash = createHash('sha256').update(sw);
@@ -87,4 +95,4 @@ for (const name of await readdir(dest)) {
   if (/^chunk-[A-Z0-9]{8}\.js$/.test(name) && !assets.includes(name)) await unlink(dest + name);
 }
 console.log('Built ' + version);
-await portable();
+await portable(define);

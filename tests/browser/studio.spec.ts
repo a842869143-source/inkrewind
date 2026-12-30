@@ -115,7 +115,7 @@ test('the demo link contains no private parameters and loads from the offline sh
   await expect(page.locator('#outStatus')).toContainText('JPG');
 });
 
-test('projector shortcuts allow a teacher to recover a page and return', async ({ page }) => {
+test('presentation stops at the last saved page until the teacher returns', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#pages li')).toHaveCount(1);
   await page.keyboard.press('f');
@@ -123,6 +123,9 @@ test('projector shortcuts allow a teacher to recover a page and return', async (
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#reviewTitle')).toContainText('1 / 1');
   await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#reviewTitle')).toContainText('1 / 1');
+  await expect(page.locator('#surface')).toBeHidden();
+  await page.locator('#returnLive').click();
   await expect(page.locator('#returnLive')).toBeHidden();
   await page.keyboard.press('f');
   await page.locator('#help').click();
@@ -275,4 +278,20 @@ test('a longer lesson scrolls the page list without pushing export off the scree
   }
   expect(await page.locator('#pages').evaluate((n) => n.scrollHeight > n.clientHeight)).toBe(true);
   await expect(page.locator('#export')).toBeInViewport();
+});
+
+test('the English turn and comparison actions both fit a short portrait phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 662 });
+  await page.goto('./?lang=en#demo');
+  const turn = page.locator('#flip');
+  await expect(turn).toBeEnabled();
+  await expect(turn).toBeInViewport({ ratio: 1 });
+  await turn.click();
+  await expect(page.locator('#saved li')).toHaveCount(2);
+  await expect(turn).toBeEnabled();
+  for (const id of ['sideBySide', 'export'])
+    await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

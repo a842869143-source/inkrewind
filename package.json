@@ -1,6 +1,6 @@
 {
   "name": "inkrewind",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A document camera with instant page rewind, in your browser.",
   "private": true,
   "type": "module",
@@ -15,7 +15,8 @@
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm test && npm run build && npm run test:browser",
+    "verify": "node scripts/verify-build.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run verify && npm run test:browser",
     "format": "prettier --write src scripts tests playwright.config.ts"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@fontsource/kalam": "5.3.1",
     "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
     "peerjs": "1.5.5",
     "qrcode-generator": "2.0.4"
   },

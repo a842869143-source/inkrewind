@@ -93,6 +93,7 @@ export function teaching(state: State) {
   const colors = [0, 0];
   let pendingThumb = false;
   let frameRequest = 0;
+  let pendingReveal = 0;
   let menuOpen = false;
   function paint() {
     cancelAnimationFrame(frameRequest);
@@ -196,6 +197,7 @@ export function teaching(state: State) {
     }
   }
   function stop() {
+    clearTimeout(pendingReveal);
     menu(false);
     tap = undefined;
     clearLaser();
@@ -209,6 +211,7 @@ export function teaching(state: State) {
   function sync() {
     const frame = state.frame();
     if (current !== frame) {
+      clearTimeout(pendingReveal);
       clearLaser();
       epoch++;
       bitmap?.close();
@@ -262,9 +265,26 @@ export function teaching(state: State) {
     paint();
     render();
   }
-  button('revealNext').onclick = () => {
+  function step(reverse: boolean) {
+    clearTimeout(pendingReveal);
     const notes = state.page()?.notes;
-    if (notes) reveal(answers(notes.marks).find((m) => !notes.revealed.has(m)));
+    if (!notes) return false;
+    if (reverse) {
+      // A teacher may reveal out of order. Retrace the actual sequence.
+      const last = Array.from(notes.revealed).at(-1);
+      if (!last) return false;
+      notes.revealed.delete(last);
+      paint();
+      render();
+    } else {
+      const next = answers(notes.marks).find((m) => !notes.revealed.has(m));
+      if (!next) return false;
+      reveal(next);
+    }
+    return true;
+  }
+  button('revealNext').onclick = () => {
+    step(false);
   };
   button('resetAnswers').onclick = () => {
     state.page()?.notes.revealed.clear();
@@ -360,9 +380,17 @@ export function teaching(state: State) {
         if (e.shiftKey) {
           const angle = Math.PI / 4;
           const a = Math.round(Math.atan2(next.y - start.y, next.x - start.x) / angle) * angle;
-          const d = Math.hypot(next.y - start.y, next.x - start.x);
-          next.x = start.x + Math.cos(a) * d;
-          next.y = start.y + Math.sin(a) * d;
+          const dx = Math.cos(a),
+            dy = Math.sin(a);
+          const extent = (at: number, delta: number, limit: number) =>
+            Math.abs(delta) < 1e-8 ? Infinity : (delta > 0 ? limit - at : -at) / delta;
+          const d = Math.min(
+            Math.hypot(next.y - start.y, next.x - start.x),
+            extent(start.x, dx, review.width),
+            extent(start.y, dy, review.height),
+          );
+          next.x = Math.max(0, Math.min(review.width, start.x + dx * d));
+          next.y = Math.max(0, Math.min(review.height, start.y + dy * d));
         }
         mark.points = [start, next];
       } else {
@@ -378,7 +406,24 @@ export function teaching(state: State) {
     if (tap?.id === e.pointerId) {
       const { x, y, mark } = tap;
       tap = undefined;
-      if (Math.hypot(x - e.clientX, y - e.clientY) <= 8) reveal(mark);
+      if (Math.hypot(x - e.clientX, y - e.clientY) > 8) return;
+      if (tool === 'question') reveal(mark);
+      else {
+        // Outside the answer tool a double click magnifies the worksheet.
+        // Wait briefly so its first click does not uncover the answer.
+        clearTimeout(pendingReveal);
+        const page = state.page();
+        pendingReveal = window.setTimeout(() => {
+          if (
+            page === state.page() &&
+            page?.notes.marks.includes(mark) &&
+            !tool &&
+            !stage.classList.contains('zoomed') &&
+            !document.querySelector('dialog[open]')
+          )
+            reveal(mark);
+        }, 320);
+      }
       return;
     }
     if (!drawing || drawing.id !== e.pointerId) return;
@@ -434,5 +479,5 @@ export function teaching(state: State) {
   });
   menu(false);
   render();
-  return { sync, stop, shortcut, updateThumb, active: () => !!tool };
+  return { sync, stop, step, shortcut, updateThumb, active: () => !!tool };
 }

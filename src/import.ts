@@ -1,4 +1,5 @@
 import { canvas, still, type Frame } from './capture.ts';
+import { readPdf, readClass, type DeskFiles } from './desk-files.ts';
 import { button, el, input, t, toast } from './ui.ts';
 
 async function decode(file: File, at: number) {
@@ -21,13 +22,13 @@ async function decode(file: File, at: number) {
     image.close();
   }
 }
-type Importer = {
+type Importer = DeskFiles & {
   video: (file: File) => void;
   add: (frame: Frame) => boolean;
-  timestamp: () => number;
   space: () => number;
 };
-export function importMedia({ video, add, timestamp, space }: Importer) {
+export function importMedia(desk: Importer) {
+  const { video, add, timestamp, space } = desk;
   let sequence = 0;
   const picker = input('videoFile'),
     opener = button('file');
@@ -37,15 +38,21 @@ export function importMedia({ video, add, timestamp, space }: Importer) {
   };
   async function receive(files: File[]) {
     if (!files.length || opener.disabled || document.querySelector('dialog[open]')) return;
-    if (files.length === 1 && files[0].type.startsWith('video/')) {
+    const first = files[0];
+    if (files.length === 1) {
+      if (/\.inkrewind$/i.test(first.name)) return readClass(first, desk);
+      if (first.type === 'application/pdf' || /\.pdf$/i.test(first.name))
+        return readPdf(first, desk);
+    }
+    if (files.length === 1 && first.type.startsWith('video/')) {
       video(files[0]);
       return;
     }
     if (!files.every((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type))) {
       toast(
         t(
-          '请选择一段视频，或一组 PNG、JPG、WebP 图片。',
-          'Choose one video or a set of PNG, JPEG or WebP images.',
+          '请选择一份 PDF 或课件、一段视频，或一组 PNG、JPG、WebP 图片。',
+          'Choose one PDF, lesson or video, or a set of PNG, JPEG or WebP images.',
         ),
       );
       return;
@@ -84,7 +91,10 @@ export function importMedia({ video, add, timestamp, space }: Importer) {
       if (token === sequence) opener.disabled = false;
     }
   }
-  opener.title = t('导入图片或视频，也可粘贴截图', 'Open images or a video, or paste a screenshot');
+  opener.title = t(
+    '打开 PDF、图片、视频或 .inkrewind 课件',
+    'Open a PDF, images, a video or an .inkrewind lesson',
+  );
   opener.onclick = () => picker.click();
   picker.onchange = () => {
     const files = Array.from(picker.files || []);
