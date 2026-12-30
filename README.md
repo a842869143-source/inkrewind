@@ -88,6 +88,8 @@ Download the [editable geometry lesson](https://github.com/a842869143-source/ink
 
 ## Bring it to class
 
+[Print the one-page classroom guide (A4 PDF)](docs/desk-en.pdf) for the desk beside the projector. Scan the code to try the quiz or look up the keys for presenting, hiding the screen and saving a lesson.
+
 **Start with blank paper.** Use the search icon and type “blank”. On a large screen, choose **Blank page** under the sample thumbnails. Your new lesson starts with one clean sheet.
 
 **Change worksheets or allow thinking time.** Press `H` to cover the screen. Choose 1, 3 or 5 minutes. The screen stays covered when time runs out. Press `H` again or click **Show screen** to return. A camera stays connected while capture pauses.
