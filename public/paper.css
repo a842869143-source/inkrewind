@@ -1,0 +1,183 @@
+/* Sheet samples use the real writing surface. Keep the choice legible even
+   when the surrounding desk is dark or the projector is a narrow tablet. */
+dialog.paper-dialog[open] {
+  --sheet-gap: 16px;
+  width: min(744px, 100% - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.paper-dialog .modal-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0;
+}
+.paper-settings,
+.paper-turn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.paper-settings {
+  padding: 8px 26px 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.paper-settings p {
+  font-size: 0.92rem;
+  color: var(--secondary);
+}
+.paper-turn {
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+.paper-turn button {
+  min-height: 34px;
+  gap: 6px;
+  padding-inline: 11px;
+  font-size: 0.89rem;
+  border-radius: 6px;
+}
+.paper-turn .icon {
+  width: 17px;
+}
+.paper-turn button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: var(--floating);
+}
+#paperSamples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sheet-gap);
+  padding: 24px 26px 22px;
+  background: var(--desk);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 20px;
+}
+#paperSamples button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  gap: 10px;
+  font-size: 0.91rem;
+  border-radius: 6px;
+}
+#paperSamples canvas {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1.6;
+  border-radius: 5px;
+  box-shadow: var(--floating);
+}
+.upright #paperSamples canvas {
+  width: 62.5%;
+  aspect-ratio: 0.625;
+}
+#paperSamples button:hover {
+  background: transparent;
+  color: var(--accent);
+}
+#paperSamples button:hover canvas {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+#arrangeCopy {
+  color: var(--accent);
+}
+.arrange-insert button {
+  padding-inline: 10px;
+  gap: 5px;
+}
+@media (max-width: 723px) {
+  .arrange-insert .icon {
+    display: none;
+  }
+  .arrange-dialog .arrange-foot:has(.arrange-insert:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .arrange-insert button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 590px) {
+  dialog.paper-dialog[open] {
+    --sheet-gap: 14px;
+    max-height: calc(100dvh - 16px);
+  }
+  .paper-dialog .modal-head {
+    padding: 12px 12px 0 18px;
+  }
+  .paper-settings {
+    padding: 5px 18px 14px;
+    gap: 8px;
+  }
+  #paperSamples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 18px;
+  }
+  .paper-turn {
+    flex: 1;
+  }
+  .paper-turn button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 368px) {
+  #arrangeCopy {
+    --controls: 32px;
+  }
+  #arrangePin {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  #arrangePin .icon {
+    display: none;
+  }
+  .arrange-count {
+    font-size: 0.82rem;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .paper-settings {
+    padding: 4px 16px 8px;
+  }
+  .paper-dialog .modal-head {
+    padding: 4px 10px 0 16px;
+  }
+  #paperSamples {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px;
+  }
+  #paperSamples button {
+    gap: 5px;
+  }
+  #paperSamples canvas {
+    max-width: 153px;
+  }
+  .upright #paperSamples canvas {
+    max-width: 82px;
+  }
+  .arrange-foot {
+    margin-top: 6px;
+  }
+  .arrange-dialog .arrange-help {
+    display: none;
+  }
+  #arrangeList {
+    min-height: 56px;
+  }
+}
+@media (min-width: 540px) and (max-width: 723px) and (max-height: 480px) {
+  .arrange-dialog .arrange-foot:has(.arrange-insert:not([hidden])) {
+    display: flex;
+  }
+}

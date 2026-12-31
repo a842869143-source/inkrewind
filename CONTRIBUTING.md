@@ -31,7 +31,11 @@ To use installed Chrome on Windows, set `$env:BROWSER_CHANNEL='chrome'` before r
 - [PDF import](src/pdf.ts) renders selected pages locally. Resources and third-party notices are assembled in [scripts/pdf-assets.mjs](scripts/pdf-assets.mjs). Test the USB edition offline as well as the web app.
 - The [editable lesson format](docs/lesson-format.md) is implemented in [src/lesson.ts](src/lesson.ts). Test saving, reopening, re-editing and corrupt or cancelled imports. Keep name masks permanent and answer covers editable.
 - [Page order](src/arrange.ts), [crop geometry](src/framing.ts) and [screen controls](src/curtain.ts) have separate modules. Preserve the positions of masks on rotations and never reopen the projector screen on a timer.
-- Export behavior lives in [src/output.ts](src/output.ts). Check the actual exported pixels when changing privacy masks.
+- The [table parser](src/card-pairs.ts) respects quoted multiline cells. Keep pasted text and imported tables out of storage. Check [card creation](tests/browser/cards.spec.ts) for atomic cancellation and preview tests.
+- The [self-test queue](src/recall-queue.ts) reads existing answer boxes. Try [one question at a time](tests/browser/recall.spec.ts) and check that reviews never change the teacher’s reveals or undo history.
+- [Student view](src/audience.ts) renders one explicitly chosen saved page. Test changes in [two windows](tests/browser/audience.spec.ts), including rapid navigation, hidden names, blocked popups and clearing the lesson.
+- [Paper](src/paper.ts), [geometry](src/geometry.ts) and [copies](src/copy-page.ts) reuse the editable lesson format. Reopen a file to check the actual marks.
+- Export behavior lives in [src/output.ts](src/output.ts). [A4 layout](src/handouts.ts) uses the same page plan for preview and export. Check the actual exported pixels and PDF image objects when changing privacy masks.
 - A build produces the static web app and the portable HTML. Always test both. Keep external assets and telemetry out of the default path.
 
 In a pull request, describe the user-visible change, reproducible steps, and any real-device limitations. Only include synthetic examples that you have permission to distribute.

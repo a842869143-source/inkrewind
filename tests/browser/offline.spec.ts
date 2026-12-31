@@ -115,3 +115,28 @@ test('a disabled service worker does not break the online palette', async ({ pag
   await expect(page.locator('#pen')).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
+
+test('a phone can browse classroom tasks, then search every shelf from the same field', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./?lang=en#demo');
+  await expect(page.locator('#tryQuiz')).toBeVisible();
+  await page.locator('#cardShortcut').click();
+  await expect(page.locator('#cardPairs')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+k');
+  const filter = page.locator('#toolShelves');
+  const field = page.locator('#findTool');
+  await filter.getByRole('button', { name: 'Study' }).click();
+  await expect(page.locator('#tool-startRecall')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#tool-audience')).toHaveCount(0);
+  await field.fill('projector');
+  await expect(filter.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#tool-audience')).toHaveAttribute('aria-selected', 'true');
+  await filter.getByRole('button', { name: 'Share' }).click();
+  await expect(field).toHaveValue('');
+  await page.locator('#tool-invite').click();
+  await expect(page.locator('#shareCode canvas')).toBeVisible();
+  await expect(page.locator('#cleanLink')).toHaveValue(/#demo$/);
+});

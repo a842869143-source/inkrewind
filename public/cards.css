@@ -1,0 +1,259 @@
+/* Teacher edits on the left, checks exactly what learners will see on the right. */
+dialog.cards-dialog[open] {
+  --card-pad: 24px;
+  display: flex;
+  flex-direction: column;
+  width: min(950px, 100% - 28px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+}
+.cards-dialog .modal-head {
+  padding: 14px calc(var(--card-pad) - 6px) 6px var(--card-pad);
+}
+.cards-dialog .modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+.card-work {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: stretch;
+  gap: 22px;
+  padding: 4px var(--card-pad) 21px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.card-input,
+.card-proof {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card-input > label,
+#cardCaption strong {
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+.card-input input[type='text'],
+#cardPairs {
+  margin: 7px 0;
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--paper);
+}
+#cardTitle {
+  margin-bottom: 16px;
+}
+#cardTitle::placeholder,
+#cardPairs::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#cardPairs {
+  tab-size: 3;
+  min-height: 128px;
+  resize: vertical;
+  flex: 1;
+}
+#cardPairs[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.card-switch,
+.card-submit,
+#cardPaging,
+#cardCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.card-switch label,
+#cardCaption label {
+  min-height: 34px;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  color: var(--secondary);
+  gap: 7px;
+  font-size: 0.9rem;
+}
+.card-switch input,
+#cardCaption input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#cardExample {
+  color: var(--accent);
+  min-height: 34px;
+  padding-inline: 7px;
+}
+#cardInstructions,
+#cardStatus {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+#cardInstructions {
+  margin-top: 4px;
+}
+#cardStatus.mistake {
+  color: var(--danger);
+}
+.card-submit {
+  border-top: 1px solid var(--line);
+  padding: 13px var(--card-pad);
+  column-gap: 16px;
+}
+.card-proof {
+  min-height: 0;
+  gap: 16px;
+  justify-content: center;
+  background: var(--desk);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+#cardPreview {
+  width: 100%;
+  min-height: 0;
+  flex: none;
+  background: white;
+  aspect-ratio: 1.6;
+  box-shadow: var(--elevation);
+  border-radius: 4px;
+}
+#cardPaging {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 650;
+  gap: 12px;
+}
+#cardPaging button {
+  --controls: 34px;
+  background: var(--paper);
+}
+#cardPaging button:enabled:hover {
+  color: var(--accent);
+}
+#paperCards {
+  color: var(--accent);
+  align-self: center;
+  margin: 6px auto 9px;
+}
+#paperCards .icon:last-child {
+  width: 15px;
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .card-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .card-proof {
+    min-height: max-content;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  #cardPreview {
+    max-width: 430px;
+    align-self: center;
+  }
+}
+@media (max-width: 730px), (max-height: 590px) {
+  dialog.cards-dialog[open] {
+    --card-pad: 14px;
+    width: min(886px, 100% - 14px);
+    max-height: calc(100dvh - 12px);
+  }
+  .cards-dialog .modal-head {
+    padding-block: 4px;
+  }
+  .cards-dialog .modal-head h2 {
+    font-size: 1.14rem;
+  }
+  .card-work {
+    padding-bottom: 14px;
+    gap: 12px;
+  }
+  .card-proof {
+    padding: 8px;
+    gap: 8px;
+  }
+  #cardTitle,
+  #cardPairs {
+    font-size: 16px;
+    margin-block: 5px;
+    padding: 6px 10px;
+  }
+  #cardTitle {
+    margin-bottom: 10px;
+  }
+  #cardInstructions,
+  #cardStatus {
+    font-size: 0.85rem;
+  }
+  #cardPairs {
+    min-height: 135px;
+    max-height: 35vh;
+  }
+  .card-submit {
+    padding-block: 9px;
+    gap: 8px;
+  }
+  #cardCreate {
+    font-size: 0.9rem;
+    padding-inline: 11px;
+  }
+  #paperCards {
+    margin-block: 3px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 379px) {
+  .card-submit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #cardStatus {
+    line-height: 1.38;
+  }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .card-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .card-proof {
+    align-self: start;
+  }
+  #cardCaption {
+    flex-wrap: wrap;
+  }
+  #cardCaption label,
+  #cardCaption strong {
+    font-size: 0.83rem;
+  }
+  .card-submit {
+    padding-block: 5px;
+  }
+}
+
+.card-switch {
+  flex-wrap: wrap;
+}
+@media (max-width: 370px) {
+  .card-switch label {
+    font-size: 0.85rem;
+    gap: 5px;
+  }
+}

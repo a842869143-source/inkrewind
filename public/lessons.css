@@ -649,12 +649,6 @@ dialog.pdf-dialog {
     min-height: 32px;
   }
 }
-@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
-  .export-footer #tryQuiz {
-    order: 3;
-    flex-basis: 100%;
-  }
-}
 @media (max-width: 760px) {
   .topbar {
     gap: 0;
@@ -720,12 +714,6 @@ dialog.pdf-dialog {
   }
   :root[lang='en'] #camera .icon {
     display: block;
-  }
-}
-@media (max-width: 760px) and (max-height: 800px),
-  (max-height: 540px) and (orientation: landscape) {
-  #tryQuiz {
-    display: none;
   }
 }
 @media (max-height: 540px) and (orientation: landscape) and (min-width: 540px) {
@@ -1154,13 +1142,6 @@ dialog.tools-dialog[open] {
   }
   #app #savedNotice:not(:empty) + .spacer {
     display: none;
-  }
-}
-@media (max-width: 920px) and (orientation: portrait), (max-width: 760px) {
-  .export-footer #tryQuiz {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-self: center;
   }
 }
 @media (max-width: 760px) and (min-height: 541px) {

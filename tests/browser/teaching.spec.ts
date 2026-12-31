@@ -295,7 +295,7 @@ test('a shared quiz opens three covered worksheets and never includes the caller
   await expect(page.locator('#reviewTitle')).toHaveText('2 / 3');
   await page.locator('#invite').click();
   const clean = 'https://a842869143-source.github.io/inkrewind/?lang=zh';
-  for (const kind of ['quiz', 'demo']) {
+  for (const kind of ['quiz', 'demo', 'drill', 'cards']) {
     await page.locator('input[value="' + kind + '"]').check();
     await expect(page.locator('#cleanLink')).toHaveValue(clean + '#' + kind);
     const qr = PNG.sync.read(await page.locator('#shareCode canvas').screenshot());

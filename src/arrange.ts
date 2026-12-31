@@ -1,24 +1,12 @@
-import { canvas, still, type Page } from './capture.ts';
-import { asPage, byteLimit, bytes, pageLimit } from './desk-files.ts';
+import type { Page } from './capture.ts';
+import { byteLimit, bytes, pageLimit } from './desk-files.ts';
+import { choosePaper, paper, type SheetStyle } from './paper.ts';
+import { copyPage } from './copy-page.ts';
 import { icon } from './icons.ts';
 import { action, modal, t } from './ui.ts';
 
 type Arrangement = { pages: Page[]; current: Page; reference?: Page; draw?: boolean };
 const pageName = (number: number) => t('第 ' + number + ' 页', 'Page ' + number);
-
-export async function paper(grid: boolean): Promise<Page> {
-  const sheet = canvas(1440, 900);
-  const ctx = sheet.getContext('2d')!;
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, sheet.width, sheet.height);
-  if (grid) {
-    // Keep the graph paper in the image so printed handouts match the board.
-    ctx.fillStyle = '#cddfdf';
-    for (let x = 18; x < sheet.width; x += 36) ctx.fillRect(x, 0, 2, sheet.height);
-    for (let y = 18; y < sheet.height; y += 36) ctx.fillRect(0, y, sheet.width, 2);
-  }
-  return asPage(await still(sheet, 0));
-}
 
 // The user may dismiss this dialog without changing the live book. Keep the
 // page objects themselves intact, including annotations and their undo stacks.
@@ -41,6 +29,7 @@ export function arrangePages(
         ${action('arrangeLater', 'right', t('后移', 'Later'))}
       </div>
       ${action('arrangePin', 'pin', t('固定对照', 'Pin to compare'))}
+      ${action('arrangeCopy', 'copy', t('复制此页', 'Duplicate page'), 'square', true)}
       <span class="arrange-count" role="status"></span>
     </div>
     <ol id="arrangeList" aria-label="${t('讲义顺序', 'Page order')}" ${pages.length ? '' : 'hidden'}></ol>
@@ -49,6 +38,7 @@ export function arrangePages(
       <div class="arrange-insert" role="group" aria-label="${t('插入演算纸', 'Insert a sheet')}">
         ${action('arrangeBlank', 'paper', t('白纸', 'Blank'), 'border')}
         ${action('arrangeGrid', 'grid', t('方格纸', 'Grid'), 'border')}
+        ${action('arrangeMore', 'sheet', t('更多纸张', 'More paper'), 'border')}
       </div>
       ${action('arrangeOpen', 'check', t('打开', 'Open'), 'primary')}
     </div>
@@ -61,7 +51,9 @@ export function arrangePages(
     pin = control('Pin');
   const open = control('Open'),
     blank = control('Blank'),
-    grid = control('Grid');
+    grid = control('Grid'),
+    more = control('More'),
+    copy = control('Copy');
   const list = dialog.querySelector<HTMLOListElement>('#arrangeList')!;
   const count = dialog.querySelector('.arrange-count')!;
   const help = dialog.querySelector('.arrange-help')!;
@@ -114,7 +106,9 @@ export function arrangePages(
               'A new sheet opens after the selected page.',
           );
     open.innerHTML = icon(reference ? 'split' : 'check') + '<span>' + label + '</span>';
-    blank.disabled = grid.disabled = full;
+    blank.disabled = grid.disabled = more.disabled = full;
+    copy.hidden = !!reference;
+    copy.disabled = full || !current;
     error.textContent = full && !reference ? limit : '';
   }
 
@@ -222,7 +216,19 @@ export function arrangePages(
     apply({ pages, current, reference });
   };
 
-  async function insert(squared: boolean) {
+  copy.onclick = () => {
+    if (!current || inserting || reference || full) return;
+    if (bytes(pages) + current.bytes > byteLimit) {
+      error.textContent = limit;
+      return;
+    }
+    const duplicate = copyPage(current);
+    pages.splice(pages.indexOf(current) + 1, 0, duplicate);
+    dialog.close();
+    apply({ pages, current: duplicate });
+  };
+
+  async function insert({ pattern, portrait }: SheetStyle) {
     if (inserting || full) return;
     inserting = true;
     const index = current ? pages.indexOf(current) + 1 : 0;
@@ -231,7 +237,7 @@ export function arrangePages(
     body.setAttribute('aria-busy', 'true');
     let sheet: Page;
     try {
-      sheet = await paper(squared);
+      sheet = await paper(pattern, portrait);
     } catch {
       error.textContent = t('无法创建演算纸，请重试。', 'Could not create the sheet. Try again.');
       return;
@@ -249,8 +255,15 @@ export function arrangePages(
     dialog.close();
     apply({ pages, current: sheet, draw: true });
   }
-  blank.onclick = () => void insert(false);
-  grid.onclick = () => void insert(true);
+  blank.onclick = () => void insert({ pattern: 'blank', portrait: false });
+  grid.onclick = () => void insert({ pattern: 'grid', portrait: false });
+  more.onclick = () =>
+    choosePaper(
+      current
+        ? t('在选中页后插入。', 'Insert after the selected page.')
+        : t('选一张纸开始书写。', 'Pick a sheet to begin.'),
+      (style) => void insert(style),
+    );
   dialog.setAttribute('aria-describedby', 'arrangeHelp');
   if (current) select(current);
   else {

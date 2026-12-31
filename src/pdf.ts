@@ -1,5 +1,7 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFWorker } from 'pdfjs-dist';
 import { canvas, still, type Frame } from './capture.ts';
+import { pageLimit, pdfPages, PdfIssue } from './page-range.ts';
+export { pdfPages } from './page-range.ts';
 
 // Both the web and USB editions compile the same worker and local resources.
 // Never hand a PDF-provided string to a URL resolver, fetch or DOM viewer.
@@ -7,16 +9,6 @@ declare const __PDF_WORKER__: string;
 declare const __PDF_DATA__: Record<string, string>;
 const fileLimit = 32 * 1024 ** 2;
 const bookLimit = 48 * 1024 ** 2;
-const pageLimit = 80;
-
-class PdfIssue extends Error {
-  readonly cn: string;
-  constructor(cn: string, en: string) {
-    super(en);
-    this.cn = cn;
-  }
-}
-
 function unsupported() {
   return new PdfIssue(
     '当前浏览器无法启动 PDF 阅读器。请更新浏览器，或将页面另存为图片导入。',
@@ -42,53 +34,6 @@ export function pdfError(
         ? '读不出这份 PDF。请检查文件是否完整，或将所需页面另存为图片导入。'
         : 'Cannot read this PDF. Check the file or import the pages as images.';
   }
-}
-
-// Input order is teaching order. A repeated page is imported only once.
-// Check range length before expanding it, even for an unusually long document.
-export function pdfPages(text: string, count: number, space = pageLimit): number[] {
-  const limit = Number.isSafeInteger(space) ? Math.max(0, Math.min(space, pageLimit)) : 0;
-  const full = () =>
-    new PdfIssue(
-      limit
-        ? '本次最多可导入 ' + limit + ' 页，请缩小页码范围。'
-        : '课堂已满，请先保存课堂再移除一些页面。',
-      limit
-        ? 'Select at most ' + limit + (limit === 1 ? ' page.' : ' pages.')
-        : 'Save your lesson, then remove some pages to make room.',
-    );
-  if (!limit) throw full();
-  const malformed = () =>
-    new PdfIssue(
-      '请输入页码，用逗号分隔，例如 1, 3-5。',
-      'Use comma-separated pages or ranges, such as 1, 3-5.',
-    );
-  if (!text || text.length > 2048) throw malformed();
-  const pages = new Set<number>();
-  for (const piece of text.normalize('NFKC').split(/[,、]/)) {
-    const match = /^(\d+)(?:\s*[-–—~至]\s*(\d+))?$/.exec(piece.trim());
-    if (!match) throw malformed();
-    const start = Number(match[1]);
-    const end = Number(match[2] ?? match[1]);
-    if (!Number.isSafeInteger(count) || start < 1 || end < 1 || start > count || end > count)
-      throw new PdfIssue(
-        '这份 PDF 共 ' + count + ' 页，请检查页码。',
-        count === 1
-          ? 'This PDF has only one page.'
-          : 'Page numbers must be between 1 and ' + count + '.',
-      );
-    if (end < start)
-      throw new PdfIssue(
-        '起始页不能大于结束页。',
-        'Start each range with the smaller page number.',
-      );
-    if (end - start + 1 > limit) throw full();
-    for (let n = start; n <= end; n++) {
-      pages.add(n);
-      if (pages.size > limit) throw full();
-    }
-  }
-  return Array.from(pages);
 }
 
 class LocalData {

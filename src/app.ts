@@ -2,7 +2,12 @@ import { magnifier } from './magnifier.ts';
 import { classroomTools } from './commands.ts';
 import { curtain } from './curtain.ts';
 import { editFrame } from './trim.ts';
-import { arrangePages, paper } from './arrange.ts';
+import { arrangePages } from './arrange.ts';
+import { choosePaper, paper, paperName } from './paper.ts';
+import { audience } from './audience.ts';
+import type { CardSource } from './card-pairs.ts';
+import { cardMaker } from './cards.ts';
+import { openRecall } from './recall.ts';
 import { bytes, pageLimit, byteLimit, recoverSample, saveClass } from './desk-files.ts';
 import { importMedia } from './import.ts';
 import { layers } from './paint.ts';
@@ -54,6 +59,9 @@ let selected: Page | undefined;
 let pinned: Frame[] = [];
 const examplePages = new WeakMap<Blob, number>();
 let samplePosition = 0;
+// A sheet may still be encoding when the teacher clears a lesson, starts
+// another capture or imports a book. Invalidate that work at each boundary.
+let paperRequest = 0;
 let demoIndex = 1;
 let demoTime = 0;
 let lessonName = '',
@@ -67,6 +75,26 @@ let demoSheets: HTMLCanvasElement[] = [];
 const pages = () => (source === 'demo' ? books.demo : books.lesson);
 const frames = () => (pinned.length ? pinned : session.reel.frames);
 const strip = filmstrip(frames);
+const screen = audience({ current: () => selected, pages });
+
+function exerciseActions(intro: boolean) {
+  const n = pages().reduce((sum, p) => sum + answers(p.notes.marks).length, 0);
+  btn('tryQuiz').hidden = !intro;
+  btn('startRecall').hidden = !intro && !n;
+  btn('startRecall').disabled = source === 'demo' && busy;
+  el('exerciseRow').hidden = btn('startRecall').hidden;
+  btn('cardShortcut').disabled = btn('makeCards').disabled =
+    (source === 'demo' && busy) || books.lesson.length >= pageLimit;
+  el('recallCount').textContent = intro ? '' : n + t(' 题', n === 1 ? ' box' : ' boxes');
+  el('hint').hidden = (intro || !!n) && (source === 'demo' || !books.demo.length);
+}
+
+function selfTest() {
+  const book = pages().slice();
+  const current = selected ? book.indexOf(selected) : -1;
+  openRecall(book, current, (indices) => exportPages(book, current, indices));
+}
+
 function demoTitle(index: number) {
   return [
     t('直角三角形', 'Right triangles'),
@@ -106,10 +134,10 @@ function renderList() {
     examplePages.get(book[0].image) === 0 &&
     !book[0].notes.marks.length &&
     !book[0].masks.length;
-  btn('tryQuiz').hidden = !intro;
+  btn('addSheet').disabled = (demo && busy) || book.length >= pageLimit;
+  exerciseActions(intro);
   el('firstSheet').hidden = !intro;
   el('pages').classList.toggle('starter', intro);
-  el('hint').hidden = !!intro;
   for (const id of ['compare', 'projectPrev', 'sideBySide'])
     btn(id).disabled = !book.length || (source === 'photos' && book.length < 2);
   btn('clear').disabled = !book.length;
@@ -138,7 +166,7 @@ function renderList() {
     const named = sample !== undefined && demo;
     b.querySelector('strong')!.textContent = named ? demoTitle(sample) : title;
     if (named) b.setAttribute('aria-label', title + ' · ' + demoTitle(sample));
-    b.querySelector('small')!.textContent = kindText(page.kind);
+    b.querySelector('small')!.textContent = paperName(page) || kindText(page.kind);
     b.querySelector('time')!.textContent =
       page.kind === 'import' || page.kind === 'example' ? '' : fmt(page.at);
     b.setAttribute('aria-current', String(page === selected));
@@ -190,6 +218,7 @@ function archive(frame: Frame, kind: Page['kind']) {
   const p: Page = { ...frame, kind, masks: [], notes: new Notes() };
   book.push(p);
   renderList();
+  screen.sync();
   const list = el('pages');
   if (!selected) {
     list.scrollTop = list.scrollHeight;
@@ -278,7 +307,7 @@ function refreshView() {
   btn('zoom').disabled = gallery && !frozen;
   if (btn('zoom').disabled) zoom(false);
   btn('capture').disabled =
-    !browsing && (!session.reel.frames.length || (source === 'demo' && busy));
+    cameraPending() || (!browsing && (!session.reel.frames.length || (source === 'demo' && busy)));
   const saveLabel = browsing ? t('补存这一帧', 'Save this frame') : t('存下此页', 'Save page');
   const backLabel = gallery
     ? t('下课', 'End lesson')
@@ -336,6 +365,7 @@ function refreshView() {
   el('saved')
     .querySelectorAll('button')
     .forEach((n, i) => n.setAttribute('aria-current', String(pages()[i] === selected)));
+  screen.sync();
   tools.sync();
   if (gallery && !frozen) el('tag').textContent = t('本地图片', 'Local images');
 }
@@ -411,9 +441,11 @@ btn('clear').onclick = () =>
     t('清空', 'Clear'),
     () => {
       cancelImport();
+      paperRequest++;
       forgetDeleted();
       if (source === 'demo') exampleName = '';
       else lessonName = '';
+      screen.blank();
       pages().length = 0;
       renderList();
       resume();
@@ -482,7 +514,8 @@ async function feedDemo(c: HTMLCanvasElement, count: number) {
     demoTime += 320;
   }
 }
-const quiz = location.hash === '#quiz';
+const drill = location.hash === '#drill';
+const quiz = location.hash === '#quiz' || drill;
 async function practicePages() {
   const first = books.demo[0],
     second = session.reel.frames.at(-1);
@@ -491,7 +524,8 @@ async function practicePages() {
   if (source !== 'demo') return;
   const prepared = [first, second, third].map((frame, index): Page => {
     const notes = new Notes();
-    notes.add(...sampleAnswers(index));
+    // The built-in question covers belong to the lesson, not the undo stack.
+    notes.marks.push(...sampleAnswers(index));
     const c = canvas(frame.width, frame.height);
     const ctx = c.getContext('2d')!;
     ctx.drawImage(demoSheets[index], 0, 0);
@@ -534,7 +568,11 @@ async function startExample() {
   busy = btn('flip').disabled = false;
   renderList();
   refreshView();
-  if (quiz && selected) btn('question').click();
+  if (quiz && selected) {
+    btn('question').click();
+    if (drill) selfTest();
+  }
+  if (location.hash === '#cards' && !document.querySelector('dialog[open]')) makeCards('example');
 }
 btn('flip').onclick = async () => {
   if (busy || source !== 'demo') return;
@@ -565,13 +603,14 @@ btn('flip').onclick = async () => {
     announceSave('auto');
   }
 };
-btn('tryQuiz').onclick = async () => {
+async function loadQuiz(recall: boolean) {
   if (busy || source !== 'demo' || btn('tryQuiz').hidden) return;
   busy = btn('flip').disabled = true;
   tools.stop();
   zoom(false);
   renderList();
   try {
+    screen.blank();
     await practicePages();
     if (source === 'demo' && selected) {
       if (location.protocol !== 'file:') history.replaceState(null, '', '#quiz');
@@ -583,9 +622,17 @@ btn('tryQuiz').onclick = async () => {
       busy = btn('flip').disabled = false;
       renderList();
       refreshView();
-      if (selected) btn('question').click();
+      if (selected) {
+        btn('question').click();
+        if (recall) selfTest();
+      }
     }
   }
+}
+btn('tryQuiz').onclick = () => void loadQuiz(false);
+btn('startRecall').onclick = () => {
+  if (!btn('tryQuiz').hidden) void loadQuiz(true);
+  else if (!btn('startRecall').hidden) selfTest();
 };
 const video = el<HTMLVideoElement>('video');
 const cameraPicker = el<HTMLSelectElement>('cameras');
@@ -723,6 +770,8 @@ async function begin(
   disconnect?: () => void,
 ) {
   cancelImport();
+  paperRequest++;
+  screen.blank();
   const serial = ++requestSerial;
   detach();
   el('latestCaption').textContent = t('当前画面', 'Current view');
@@ -789,12 +838,16 @@ async function begin(
     }
   }
 }
-let asking = false;
+let cameraRequest: number | undefined;
+const cameraPending = () => cameraRequest === requestSerial;
 async function startCamera(id?: string) {
-  if (asking) return;
-  asking = true;
-  const serial = requestSerial;
+  if (cameraRequest !== undefined) return;
+  const serial = (cameraRequest = requestSerial);
   btn('camera').disabled = true;
+  btn('camera').setAttribute('aria-busy', 'true');
+  // A permission prompt can cover the desk for seconds. Never let a
+  // quick "save" or annotation pin the stale frame from the last source.
+  refreshView();
   try {
     const stream = await camera(id);
     if (serial !== requestSerial) {
@@ -805,8 +858,10 @@ async function startCamera(id?: string) {
   } catch (e) {
     toast(mediaError(e));
   } finally {
-    asking = false;
+    cameraRequest = undefined;
+    btn('camera').removeAttribute('aria-busy');
     btn('camera').disabled = source === 'camera';
+    if (serial === requestSerial) refreshView();
   }
 }
 
@@ -832,12 +887,24 @@ btn('finish').onclick = () =>
     t('清除并返回示例', 'Clear and return to demo'),
     () => {
       forgetDeleted();
+      screen.close();
+      paperRequest++;
       books.demo.length = books.lesson.length = 0;
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      // Keep a direct quiz link useful for the next class. Skip modes
+      // that would reopen a modal on a shared machine.
+      if (['#cards', '#drill'].includes(location.hash)) {
+        try {
+          history.replaceState(null, '', '#demo');
+        } catch {
+          location.replace('#demo');
+        }
+      }
       location.reload();
     },
   );
 function prepareBook() {
+  paperRequest++;
   if (source !== 'demo' && (source !== 'stopped' || session.reel.frames.length)) return;
   requestSerial++;
   leaveExample();
@@ -866,6 +933,7 @@ function receive(incoming: Page[], current: number, title?: string) {
     bytes(book) + bytes(incoming) > byteLimit
   )
     return false;
+  screen.blank();
   prepareBook();
   if (!book.length) lessonName = title || '';
   book.push(...incoming);
@@ -879,6 +947,7 @@ function receive(incoming: Page[], current: number, title?: string) {
   return true;
 }
 const cancelImport = importMedia({
+  cards: makeCards,
   lesson: () => books.lesson,
   receive,
   video: (file) => void begin('file', file),
@@ -894,6 +963,7 @@ const cancelImport = importMedia({
       );
       return false;
     }
+    screen.blank();
     prepareBook();
     const page = archive(frame, 'import');
     if (!page) return false;
@@ -965,10 +1035,11 @@ btn('arrange').onclick = () => {
 };
 btn('blankStart').onclick = async () => {
   if (source !== 'demo' || busy || el('firstSheet').hidden) return;
+  const request = ++paperRequest;
   btn('blankStart').disabled = true;
   try {
-    const blank = await paper(false);
-    if (source === 'demo' && receive([blank], 0)) {
+    const blank = await paper('blank');
+    if (request === paperRequest && source === 'demo' && receive([blank], 0)) {
       btn('draw').click();
       btn('pen').click();
     }
@@ -978,7 +1049,67 @@ btn('blankStart').onclick = async () => {
     btn('blankStart').disabled = false;
   }
 };
-btn('useSheet').onclick = btn('chooseFile').onclick = () => btn('file').click();
+function makeCards(source?: 'example' | CardSource) {
+  if (document.querySelector('dialog[open]')) return;
+  if (btn('makeCards').disabled)
+    return toast(
+      t('请先等页面载入或为本课腾出空间。', 'Wait for the desk or free up some pages first.'),
+    );
+  cardMaker(
+    {
+      book: () => books.lesson,
+      add: (items, title) => {
+        if (!receive(items, 0, title)) return false;
+        btn('question').click();
+        return true;
+      },
+    },
+    source,
+  );
+}
+btn('cardShortcut').onclick = btn('makeCards').onclick = () => makeCards();
+btn('addSheet').title = t('选择纸张或粘贴制卡 (N)', 'Choose paper or make cards (N)');
+btn('addSheet').onclick = () => {
+  const book = pages(),
+    start = source === 'demo' && !el('firstSheet').hidden;
+  const anchor = selected || book.at(-1);
+  choosePaper(
+    start || !book.length
+      ? t('选一张纸开始新课堂。', 'Start a new lesson with one sheet.')
+      : t('在选中页后插入。', 'Insert after the selected page.'),
+    async ({ pattern, portrait }) => {
+      const request = ++paperRequest;
+      btn('addSheet').disabled = true;
+      try {
+        const sheet = await paper(pattern, portrait);
+        if (request !== paperRequest || book !== pages()) return;
+        if (start) {
+          if (!receive([sheet], 0)) return;
+        } else {
+          if (book.length >= pageLimit || bytes(book) + sheet.bytes > byteLimit) {
+            toast(t('课堂已满，请先整理页面。', 'Lesson full. Free some space first.'));
+            return;
+          }
+          const index = anchor ? book.indexOf(anchor) : -1;
+          book.splice(index < 0 ? book.length : index + 1, 0, sheet);
+          fixed = undefined;
+          comparing = false;
+          tools.stop();
+          renderList();
+          choose(sheet);
+        }
+        btn('draw').click();
+        btn('pen').click();
+      } catch {
+        toast(t('纸张创建失败，请重试。', 'Could not create the sheet. Try again.'));
+      } finally {
+        btn('addSheet').disabled = pages().length >= pageLimit || (source === 'demo' && busy);
+      }
+    },
+    () => makeCards(),
+  );
+};
+btn('chooseFile').onclick = () => btn('file').click();
 let adjacent: Page | undefined;
 // Imported sheets and annotated demo pages must not be copied onto the raw
 // capture surface. A separate, closed preview avoids giving the answer away.
@@ -1063,6 +1194,8 @@ function masking(on: boolean) {
   cover.hidden = true;
   review.classList.toggle('masking', on);
   btn('redact').setAttribute('aria-pressed', String(on));
+  if (on) screen.masking(selected);
+  else screen.sync();
   if (on) {
     tools.stop();
     zoom(false);
@@ -1095,12 +1228,13 @@ btn('trim').onclick = () => {
   });
 };
 btn('redact').onclick = () => masking(!review.classList.contains('masking'));
-btn('export').onclick = () => exportPages(pages());
+btn('export').onclick = () => exportPages(pages(), selected ? pages().indexOf(selected) : -1);
 btn('single').onclick = () => {
   if (selected) void downloadPage(selected, pages().indexOf(selected) + 1);
 };
 btn('unmask').onclick = () => {
-  if (selected) {
+  if (selected && tools.ready()) {
+    screen.masking(selected);
     selected.masks.pop();
     tools.updateThumb();
   }
@@ -1117,7 +1251,14 @@ function maskPoint(e: PointerEvent, clamp = false) {
   );
 }
 review.addEventListener('pointerdown', (e) => {
-  if (!review.classList.contains('masking') || !selected || !e.isPrimary || e.button !== 0) return;
+  if (
+    !review.classList.contains('masking') ||
+    !selected ||
+    !tools.ready() ||
+    !e.isPrimary ||
+    e.button !== 0
+  )
+    return;
   const start = maskPoint(e);
   if (!start) return;
   review.setPointerCapture(e.pointerId);
@@ -1212,11 +1353,14 @@ curtain(() => {
         void video.play().catch(() => label('play', 'play', t('继续播放', 'Play'), true));
     },
   };
-});
+}, screen.curtain);
 const tools = teaching({
+  painted: screen.painted,
   page: () => selected,
   frame: () => browsing,
-  canPin: () => !!browsing || ((source !== 'demo' || !busy) && !!session.reel.frames.length),
+  canPin: () =>
+    !cameraPending() &&
+    (!!browsing || ((source !== 'demo' || !busy) && !!session.reel.frames.length)),
   sample: (page) => examplePages.get(page.image),
   pin: () => {
     if (selected) return selected;
@@ -1235,6 +1379,7 @@ const tools = teaching({
     if (!selected) return;
     if (deleted?.replacement === selected) forgetDeleted();
     if (source === 'demo' && !btn('tryQuiz').hidden) renderList();
+    else exerciseActions(false);
     const image = el('saved').querySelectorAll('img')[pages().indexOf(selected)];
     if (image) image.src = selected.thumb;
     refreshView();
@@ -1294,9 +1439,22 @@ const lens = magnifier(
 );
 const zoom = lens.toggle;
 document.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || e.altKey || document.querySelector('dialog[open]')) return;
-  const target = e.target as HTMLElement;
-  if (target.matches('select,input,textarea') && e.key !== 'Escape') return;
+  if (e.defaultPrevented || e.altKey || e.isComposing) return;
+  const target = e.target;
+  const hide = !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h';
+  if (
+    target instanceof HTMLElement &&
+    target.matches('select,input,textarea') &&
+    e.key !== 'Escape' &&
+    !(hide && target.matches('input[type="range"], input[type="checkbox"], input[type="radio"]'))
+  )
+    return;
+  if (document.querySelector('dialog[open]')) {
+    // The teacher may be in an export dialog. H is still an emergency
+    // blank for the projector, but never intercept text being typed.
+    if (hide) screen.blank();
+    return;
+  }
   if (!presenting && !e.isComposing) {
     const key = e.key.toLowerCase();
     const command = (e.ctrlKey || e.metaKey) && !e.shiftKey;
@@ -1331,6 +1489,19 @@ document.addEventListener('keydown', (e) => {
     case '0':
       if (!lens.active()) return;
       zoom(false);
+      break;
+    case 'v':
+      if (!e.repeat && !(source === 'demo' && busy)) screen.shortcut();
+      break;
+    case 'n':
+      if (!e.repeat) btn('addSheet').click();
+      break;
+    case 't':
+      if (!e.repeat) makeCards();
+      break;
+    case 'd':
+      if (btn('startRecall').hidden) return;
+      if (!e.repeat) btn('startRecall').click();
       break;
     case 'f':
       present();
@@ -1380,7 +1551,13 @@ document.addEventListener('keydown', (e) => {
   }
   e.preventDefault();
 });
-classroomTools();
+for (const [name, key] of [
+  ['addSheet', 'N'],
+  ['startRecall', 'D'],
+  ['makeCards', 'T'],
+])
+  btn(name).setAttribute('aria-keyshortcuts', key);
+classroomTools(tools.geometry);
 if (quiz) el('app').classList.add('making-quiz');
 void startExample()
   .catch(() => {

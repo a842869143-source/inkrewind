@@ -1,0 +1,265 @@
+/* One active answer, with room to read the surrounding worksheet. */
+dialog.recall-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, calc(100% - 30px));
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+/* Hide the teacher's annotated worksheet behind the self-test, including
+   previously opened answers that would remain legible through a blur. */
+.recall-dialog::backdrop {
+  background: #dce8e5;
+  backdrop-filter: none;
+}
+:root[data-theme='dark'] .recall-dialog::backdrop {
+  background: #101619;
+}
+.recall-dialog .modal-head {
+  padding: 10px 16px 10px 24px;
+  gap: 12px;
+}
+.recall-dialog .modal-head h2 {
+  white-space: nowrap;
+}
+.recall-dialog .modal-body {
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#recallTools,
+#recallFoot,
+.recall-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#recallTools {
+  flex: 1;
+  gap: 4px;
+}
+#recallCounter {
+  margin-right: auto;
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+#recallTools button {
+  padding-inline: 11px;
+}
+#recallTools button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--active-bg);
+}
+#recallStage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: min(640px, calc(100dvh - 184px), max(268px, 69vw));
+  min-height: 136px;
+  padding: 18px;
+  background: var(--desk);
+  overflow: hidden;
+}
+#recallCanvas {
+  display: block;
+  width: min(100%, calc(100cqh * var(--sheet-ratio, 1.6)));
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: var(--elevation);
+  border-radius: 4px;
+}
+#recallLoading {
+  color: var(--secondary);
+}
+#recallLoading:empty {
+  display: none;
+}
+#recallFoot {
+  padding: 15px 22px 18px 24px;
+  justify-content: space-between;
+}
+#recallPrompt strong,
+#recallHint {
+  display: block;
+}
+#recallPrompt strong {
+  font-size: 1.05rem;
+}
+#recallHint {
+  font-size: 0.92rem;
+  color: var(--secondary);
+  margin-top: 2px;
+}
+.recall-actions button {
+  min-height: 44px;
+}
+.recall-actions button kbd {
+  color: inherit;
+  border-color: var(--border);
+  background: transparent;
+  line-height: 1.45;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.recall-actions button.primary kbd {
+  background: var(--on-accent);
+  color: var(--accent);
+  border-color: transparent;
+}
+dialog.recall-dialog.recall-finished {
+  width: min(536px, calc(100% - 24px));
+}
+#recallSummary {
+  padding: 4px 24px 22px;
+}
+#recallResult {
+  font-size: 1.18rem;
+  margin: 0 0 4px;
+  color: var(--accent);
+}
+#recallResult:focus,
+#recallPrompt:focus {
+  outline: 0;
+}
+#recallList {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  max-height: min(28dvh, 220px);
+  overflow: auto;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.94rem;
+}
+#recallList dt {
+  color: var(--secondary);
+  font-weight: 600;
+}
+#recallList dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#recallSummary .recall-actions {
+  margin-top: 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#recallRestart {
+  margin-right: auto;
+}
+@media (max-width: 740px), (max-height: 490px) {
+  .recall-actions button kbd,
+  #recallZoom span {
+    display: none;
+  }
+  dialog.recall-dialog[open] {
+    width: min(1040px, calc(100% - 16px));
+    max-height: calc(100dvh - 14px);
+    border-radius: 14px;
+  }
+  .recall-dialog .modal-head {
+    padding: 5px 7px 5px 14px;
+    gap: 7px;
+  }
+  .recall-dialog .modal-head h2 {
+    font-size: 1.1rem;
+  }
+  #recallTools {
+    gap: 0;
+  }
+  #recallTools button {
+    padding-inline: 9px;
+    min-width: 40px;
+    min-height: 40px;
+    gap: 6px;
+  }
+  #recallCounter,
+  #recallTools button {
+    font-size: 0.86rem;
+  }
+  #recallStage {
+    padding: 10px;
+    height: min(calc(100dvh - 140px), max(230px, 68vw));
+  }
+  #recallFoot {
+    padding: 10px 14px;
+  }
+  #recallPrompt strong {
+    font-size: 0.98rem;
+  }
+  #recallHint {
+    font-size: 0.85rem;
+  }
+  .recall-actions {
+    gap: 7px;
+  }
+  .recall-actions button {
+    padding-inline: 12px;
+  }
+  dialog.recall-dialog.recall-finished {
+    width: min(490px, calc(100% - 16px));
+  }
+  #recallSummary {
+    padding: 5px 14px 16px;
+  }
+}
+@media (max-width: 520px) {
+  #recallFoot {
+    align-items: stretch;
+    flex-direction: column;
+    text-align: center;
+    padding-bottom: 14px;
+  }
+  #recallFoot .recall-actions button {
+    flex: 1;
+  }
+  #recallSummary .recall-actions button {
+    flex-grow: 1;
+    padding-inline: 7px;
+  }
+  #recallStage {
+    height: clamp(136px, min(calc(100dvh - 196px), calc(100vw / var(--sheet-ratio, 1.6))), 640px);
+  }
+}
+@media (max-width: 480px) {
+  #recallSummary .recall-actions button {
+    flex: 1 1 0;
+    gap: 5px;
+    font-size: 0.89rem;
+  }
+  #recallSummary #recallRetry {
+    flex-basis: 100%;
+  }
+  #recallRestart {
+    margin: 0;
+  }
+}
+@media (max-width: 380px) {
+  #recallShuffle span {
+    display: none;
+  }
+  #recallSummary .recall-actions button .icon {
+    display: none;
+  }
+}
+@media (max-height: 440px) and (min-width: 521px) {
+  #recallFoot {
+    padding-block: 6px 8px;
+  }
+  #recallStage {
+    height: calc(100dvh - 134px);
+    padding-block: 7px;
+  }
+  #recallSummary .recall-actions {
+    margin-top: 9px;
+  }
+  #recallList {
+    max-height: 20dvh;
+    margin-block: 8px;
+    padding: 8px 12px;
+  }
+}

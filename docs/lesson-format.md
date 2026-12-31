@@ -15,6 +15,12 @@
 
 Try [English](https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-en.inkrewind) or [中文示例](https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-zh.inkrewind). Each has three pages and nine answer boxes. The middle page opens first. With an existing lesson on the desk, opening another appends its pages. The demo is separate. Opening or saving large files may re-encode JPEGs at lower quality. Keep your original document.
 
+## How classroom tools round-trip
+
+A generated worksheet stores the title and both columns as pixels. Each answer has its own editable box. Paper templates are background images, and geometric shapes use the existing stroke format. Page copies have independent marks. The CSV, clipboard text, self-test order, grades, student view and print layout never enter the lesson. Keep the source table if you plan to edit individual terms.
+
+制卡时，标题和两列内容绘入页面，答案框仍可调整。学科纸是底图，几何图形按笔迹保存，副本有独立的标记。课件不带源表、剪贴板原文、自测顺序、评分、学生屏状态和打印版式。要改词条请保留原表。
+
 ## Version 1 on disk
 
 All offsets are zero-based. A file has a 12-byte header, one UTF-8 JSON object with no byte order mark, then contiguous JPEG data in page order. There is no compression wrapper, linked resource, script or original PDF.

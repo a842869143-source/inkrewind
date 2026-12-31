@@ -777,8 +777,10 @@ aside {
   padding: 15px var(--gutter) 0;
   gap: 9px;
 }
-.pages-heading .square {
+.pages-heading #clear {
   margin-right: -8px;
+}
+.pages-heading .square {
   --controls: 36px;
   color: var(--muted);
 }
@@ -2654,14 +2656,19 @@ body.projecting {
     height: 0;
   }
 }
-@media (max-width: 570px) and (max-height: 640px) and (orientation: portrait),
-  (min-width: 571px) and (max-width: 760px) and (max-height: 795px) and (min-height: 541px) {
+/* The demo page has a 16:10 ratio. Reserve the controls and both rows
+   of actions first when the tray would place them below the fold. */
+@media (max-width: 570px) and (max-height: calc(588px + 62.5vw)) and (orientation: portrait),
+  (min-width: 571px) and (max-width: 760px) and (max-height: calc(622px + 62.5vw)) and (min-height: 541px) {
   .export-footer {
     order: -1;
     border: 0;
     border-bottom: 1px solid var(--line);
     padding-block: 7px;
   }
+}
+@media (max-width: 570px) and (max-height: 736px) and (orientation: portrait),
+  (min-width: 571px) and (max-width: 760px) and (max-height: 795px) and (min-height: 541px) {
   #hint {
     display: none;
   }

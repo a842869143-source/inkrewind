@@ -4,12 +4,12 @@ title: '[Lesson] '
 body:
   - type: markdown
     attributes:
-      value: 'Use the built-in geometry lesson or an invented example. 请用内置题或虚构材料复现，勿上传学生作业、课件原件、姓名或配对信息。'
+      value: 'Use the example cards, the geometry lesson or an invented example. 请用内置题或虚构材料复现，勿上传学生作业、课件原件、姓名或配对信息。'
   - type: input
     id: environment
     attributes:
       label: Browser, device and version / 浏览器、设备及版本
-      placeholder: 'Chrome on Windows, v0.5.1'
+      placeholder: 'Chrome on Windows, v0.6.0'
     validations:
       required: true
   - type: dropdown
@@ -26,7 +26,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce / 复现步骤
-      description: Include the file type, page numbers and command names. 请写明文件类型、页码、使用的工具或快捷键。
+      description: Include file type, pages and tools used. For projection, describe each window separately. 请写明文件类型、页码和所用工具。投影问题请分别描述两端的画面。
     validations:
       required: true
   - type: textarea

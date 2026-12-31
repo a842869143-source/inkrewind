@@ -38,7 +38,9 @@ export function shareTool(quiz = false) {
     <p>${t('只分享公开示例，不含你的讲义、画面或配对信息。', 'Shares a public example only. Your pages, camera and pairing code stay private.')}</p>
     <div id="shareExamples" role="radiogroup" aria-label="${t('选择示例', 'Choose example')}">
       <label><input type="radio" name="example" value="demo" ${quiz ? '' : 'checked'}>${t('翻页回看', 'Page rewind')}</label>
-      <label><input type="radio" name="example" value="quiz" ${quiz ? 'checked' : ''}>${t('随堂练习', 'Practice quiz')}</label>
+      <label><input type="radio" name="example" value="quiz" ${quiz ? 'checked' : ''}>${t('随堂练习', 'Guided quiz')}</label>
+      <label><input type="radio" name="example" value="drill">${t('抽题自测', 'Self-test')}</label>
+      <label><input type="radio" name="example" value="cards">${t('粘贴制卡', 'Make cards')}</label>
     </div>
     <div class="qr" id="shareCode"></div><input readonly id="cleanLink" aria-label="${t('示例链接', 'Demo link')}">
     <div class="row end share-row"><a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub</a><span class="spacer"></span>
@@ -51,10 +53,8 @@ export function shareTool(quiz = false) {
   };
   update();
   el('shareExamples').onchange = () => {
-    url.hash =
-      el('shareExamples').querySelector<HTMLInputElement>(':checked')!.value === 'quiz'
-        ? 'quiz'
-        : 'demo';
+    const choice = el('shareExamples').querySelector<HTMLInputElement>(':checked')!.value;
+    url.hash = choice === 'quiz' || choice === 'drill' || choice === 'cards' ? choice : 'demo';
     update();
     label('copy', 'copy', copy);
   };

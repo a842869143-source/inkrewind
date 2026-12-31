@@ -23,7 +23,17 @@ const result = await build({
   logLevel: 'info',
 });
 const assets = Object.keys(result.metafile.outputs).map((x) => basename(x));
-const sheets = ['studio.css', 'lessons.css', 'arrange.css'];
+const sheets = [
+  'studio.css',
+  'lessons.css',
+  'arrange.css',
+  'paper.css',
+  'geometry.css',
+  'recall.css',
+  'handouts.css',
+  'cards.css',
+  'desk.css',
+];
 for (const file of await readdir('public')) {
   if (sheets.includes(file)) continue;
   await copyFile('public/' + file, dest + file);

@@ -1,0 +1,484 @@
+/* Keep the original sheet in full view. Group the two presentation controls
+   and put the current exercise beside its answer key, rather than in a menu. */
+:root {
+  --desk: #eaf1ef;
+  --grid: #22594b0b;
+  --line: #dae4e1;
+  --soft: #f0f5f3;
+  --floating: 0 2px 4px #0f30231a, 0 1px 1px #0f30230a;
+  --elevation: 0 14px 30px -13px #133d333d, 0 2px 5px #17433714;
+}
+:root[data-theme='dark'] {
+  --desk: #10191c;
+  --grid: #abdbce0b;
+  --line: #314343;
+  --soft: #222f32;
+  --floating: 0 1px 3px #00000036;
+  --elevation: 0 9px 25px #0004;
+}
+.topbar {
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+}
+#workspace:not(.present) {
+  background-size: 32px 32px;
+}
+#stage canvas {
+  border-radius: 4px;
+}
+#teachbar,
+.viewtools,
+#flip,
+#returnLive {
+  box-shadow: var(--floating);
+}
+#addSheet {
+  --controls: 34px;
+  color: var(--accent);
+}
+#addSheet:enabled:hover {
+  background: var(--active-bg);
+}
+#addSheet .icon {
+  width: 18px;
+}
+#clear:not(:hover),
+#remove:not(:hover) {
+  color: var(--muted);
+}
+#firstSheet {
+  background: var(--soft);
+  border: 0;
+  margin-top: 16px;
+  min-height: 46px;
+}
+#firstSheet button {
+  border-radius: 7px;
+}
+#firstSheet .icon {
+  color: var(--accent);
+}
+#saved .page[aria-current='true'] img,
+#current[aria-current='true'] img {
+  outline-color: var(--accent);
+}
+#saved .page[aria-current='true'] small {
+  background: var(--active-bg);
+  color: var(--accent);
+}
+#saved small {
+  line-height: 1.35;
+}
+#viewActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#viewActions button {
+  font-size: 0.9rem;
+  min-height: 39px;
+  padding: 0 3px;
+  gap: 6px;
+  min-width: 0;
+}
+#viewActions .icon {
+  width: 17px;
+  height: 17px;
+}
+#viewActions button:hover:enabled,
+#audience[aria-pressed='true'] {
+  background: var(--active-bg);
+  color: var(--accent);
+  border-color: var(--mark);
+}
+#exerciseRow {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+#exerciseRow button {
+  min-height: 36px;
+  margin: 0;
+  padding-inline: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 640;
+}
+#exerciseRow #tryQuiz {
+  align-self: stretch;
+}
+#exerciseRow #tryQuiz[hidden] + #startRecall {
+  background: var(--active-bg);
+}
+#exerciseRow button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background-color: var(--soft);
+}
+#exerciseRow #tryQuiz[hidden] + #startRecall:hover {
+  color: var(--press);
+}
+#startRecall small {
+  font-weight: 550;
+  font-size: 0.84rem;
+}
+#recallCount:empty {
+  display: none;
+}
+#shareExamples {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#shareExamples label {
+  padding-inline: 4px;
+  line-height: 1.25;
+  text-align: center;
+}
+#castingBar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background-color: var(--paper);
+  padding: 6px var(--pad);
+  --controls: 32px;
+  border-bottom: 1px solid var(--line);
+}
+#castingBar button {
+  font-size: 0.9rem;
+  gap: 6px;
+}
+#screenState {
+  color: var(--muted);
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+#screenState strong {
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#castingBar[data-mode='show'] #screenState,
+#castingBar[data-mode='show'] #screenState strong {
+  color: var(--accent);
+}
+#castingBar[data-mode='hold'] #screenState,
+#castingBar[data-mode='hold'] #screenState strong {
+  color: var(--pencil);
+}
+#screenState span {
+  color: var(--muted);
+  margin-inline-start: 6px;
+}
+#castClose:hover {
+  color: var(--danger);
+}
+#castToggle {
+  min-width: 96px;
+}
+@container desk (max-width: 776px) {
+  #screenState span {
+    display: none;
+  }
+}
+@container desk (max-width: 520px) {
+  #castingBar {
+    padding: 4px 8px;
+  }
+  #castingBar #castToggle {
+    padding-inline: 7px;
+    min-width: 74px;
+    font-size: 0.85rem;
+  }
+  #screenState {
+    gap: 5px;
+    font-size: 0.84rem;
+  }
+}
+@container desk (max-width: 357px) {
+  #screenState .icon,
+  #castToggle .icon {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1199px),
+  (max-height: 540px) and (orientation: landscape) {
+  .pages-heading {
+    gap: 4px;
+  }
+  .pages-heading .square,
+  .pages-heading #arrange {
+    --controls: 31px;
+    min-width: 31px;
+    padding: 0;
+  }
+  .pages-heading #arrange span,
+  #app #savedNotice:not(:empty) ~ #addSheet,
+  :root[lang='en'] #viewActions button .icon,
+  :root[lang='en'] #exerciseRow:has(#tryQuiz:not([hidden])) :is(.answer-chip, .icon) {
+    display: none;
+  }
+  #viewActions,
+  #exerciseRow {
+    gap: 5px;
+  }
+  #viewActions button,
+  #exerciseRow button {
+    font-size: 0.83rem;
+    gap: 4px;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  :root[lang='en'] #viewActions .icon {
+    display: none;
+  }
+  .pages-heading {
+    gap: 3px;
+  }
+  :root[lang='en'] .pages-heading #arrange {
+    padding-inline: 4px;
+  }
+  :root[lang='en'] .pages-heading #arrange span {
+    display: none;
+  }
+  :root[lang='en'] .pages-heading #arrange {
+    min-width: 34px;
+  }
+  #app #savedNotice:not(:empty) ~ #addSheet {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 883px) and (orientation: landscape),
+  (max-height: 540px) and (orientation: landscape) {
+  #viewActions .icon,
+  #exerciseRow:has(#tryQuiz:not([hidden])) :is(.answer-chip, .icon) {
+    display: none;
+  }
+  #viewActions button,
+  #exerciseRow button {
+    min-height: 32px;
+    padding: 0 2px;
+    font-size: 0.81rem;
+  }
+  #app #exerciseRow button {
+    white-space: normal;
+  }
+}
+@media (max-width: 760px) and (min-height: 541px), (max-width: 920px) and (orientation: portrait) {
+  aside .export-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.36fr);
+    column-gap: 6px;
+    row-gap: 7px;
+  }
+  #viewActions {
+    display: contents;
+  }
+  #viewActions button,
+  aside .export-footer #export {
+    min-height: 40px;
+    font-size: 0.89rem;
+    padding-inline: 3px;
+    gap: 5px;
+  }
+  #exerciseRow {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  #exerciseRow button {
+    min-height: 32px;
+  }
+  #exerciseRow:not([hidden]) ~ #viewActions + #export {
+    grid-column: 3;
+  }
+  #hint {
+    grid-row: 3;
+  }
+  #hint[hidden] {
+    display: none;
+  }
+}
+@media (max-width: 429px) {
+  #viewActions .icon,
+  #export .icon {
+    display: none;
+  }
+  .pages-heading {
+    gap: 4px;
+  }
+  #shareExamples label {
+    font-size: 0.83rem;
+  }
+  :root[lang='en'] #viewActions button,
+  :root[lang='en'] aside #export {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 372px) {
+  #viewActions button,
+  aside #export {
+    white-space: normal;
+    font-size: 0.84rem;
+  }
+}
+@media (max-height: 680px) {
+  #castingBar {
+    padding-block: 3px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #app .pages-heading {
+    gap: 1px;
+  }
+  #app #pagesTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  #app #addSheet {
+    --controls: 30px;
+  }
+  #app #exerciseRow button,
+  #app #viewActions button {
+    white-space: normal;
+    line-height: 1.15;
+    min-height: 32px;
+  }
+  #app #exerciseRow button .icon {
+    display: none;
+  }
+  #app #startRecall small {
+    font-size: 0.75rem;
+  }
+}
+
+#audience .short-label {
+  display: none;
+}
+@media (max-height: 540px) and (orientation: landscape),
+  (max-width: 883px) and (orientation: landscape) {
+  :lang(en) :is(#audience, #tryQuiz) .long-label {
+    display: none;
+  }
+  #audience .short-label {
+    display: inline;
+  }
+  :lang(en) #tryQuiz > span:last-child {
+    text-transform: capitalize;
+  }
+}
+#review[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Make the tool library browsable before a teacher knows an action's name. */
+#toolShelves {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 10px 9px;
+  flex: none;
+  padding-block-end: 6px;
+  border-bottom: 1px solid var(--line);
+}
+#toolShelves button {
+  position: relative;
+  min-width: 0;
+  min-height: 34px;
+  color: var(--secondary);
+  background: transparent;
+  font-size: 0.93rem;
+  font-weight: 560;
+  padding: 0 3px;
+}
+#toolShelves button:hover {
+  background: var(--soft);
+}
+#toolShelves button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+#toolShelves button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+@media (max-width: 425px) {
+  #toolShelves {
+    margin-inline: 8px;
+    gap: 1px;
+  }
+  #toolShelves button {
+    font-size: 0.87rem;
+  }
+}
+@media (max-height: 410px) {
+  #toolShelves {
+    margin-bottom: 4px;
+  }
+  #toolShelves button {
+    min-height: 28px;
+  }
+  .tools-dialog .tool-search {
+    margin-bottom: 3px;
+  }
+  #toolList:not([hidden]) {
+    min-height: 66px;
+  }
+}
+
+#cardShortcut,
+#addSheet span {
+  display: none;
+}
+@media (max-width: 760px) and (min-height: 541px), (max-width: 920px) and (orientation: portrait) {
+  .pages-heading #cardShortcut,
+  .pages-heading #addSheet {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    padding-inline: 6px;
+    font-size: 0.9rem;
+    color: var(--accent);
+    gap: 4px;
+    min-height: 36px;
+  }
+  #addSheet span {
+    display: inline;
+  }
+  #savedNotice:not(:empty) ~ #cardShortcut,
+  #savedNotice:not(:empty) ~ #addSheet span {
+    display: none;
+  }
+  #app .pages-heading #arrange {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 389px) {
+  :lang(en) .pages-heading #arrange span,
+  #cardShortcut .icon {
+    display: none;
+  }
+}
+@media (max-width: 352px) {
+  #app .pages-heading #arrange span,
+  #addSheet span {
+    display: none;
+  }
+}

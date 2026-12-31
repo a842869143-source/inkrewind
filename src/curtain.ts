@@ -1,9 +1,12 @@
-import { action, button, el, fmt, t } from './ui.ts';
+import { action, button, fmt, t } from './ui.ts';
 import { icon } from './icons.ts';
 
 // Use a top-layer dialog so the tray and toolbar stay covered even when
 // the browser leaves fullscreen. Countdown completion never uncovers a page.
-export function curtain(pause: () => { note: string; resume: () => void }) {
+export function curtain(
+  pause: () => { note: string; resume: () => void },
+  mirror: (title?: string, time?: string) => void,
+) {
   const trigger = button('curtain');
   trigger.setAttribute('aria-keyshortcuts', 'H');
   trigger.title += ' (H)';
@@ -27,15 +30,17 @@ export function curtain(pause: () => { note: string; resume: () => void }) {
       </div>`;
     document.body.append(panel);
     const { note, resume } = pause();
-    el('curtainNote').textContent = note;
-    const time = el('timeLeft'),
-      title = el('curtainTitle');
+    panel.querySelector('#curtainNote')!.textContent = note;
+    const time = panel.querySelector<HTMLElement>('#timeLeft')!,
+      title = panel.querySelector<HTMLElement>('#curtainTitle')!;
     const hidden = title.textContent;
-    const cancel = button('cancelClock');
+    const cancel = panel.querySelector<HTMLButtonElement>('#cancelClock')!;
+    const show = panel.querySelector<HTMLButtonElement>('#resumeScreen')!;
     let ticker = 0;
     function reset() {
       clearInterval(ticker);
       title.textContent = hidden;
+      mirror(hidden || '');
       time.hidden = cancel.hidden = true;
       panel.classList.remove('finished');
       panel
@@ -59,6 +64,7 @@ export function curtain(pause: () => { note: string; resume: () => void }) {
             title.textContent = t('时间到', 'Time’s up');
             panel.classList.add('finished');
           }
+          mirror(title.textContent || '', time.textContent || '');
         }
         tick();
         ticker = window.setInterval(tick, 250);
@@ -67,20 +73,29 @@ export function curtain(pause: () => { note: string; resume: () => void }) {
     // Escape may be used to leave browser fullscreen. It must not reveal
     // an unmasked feed behind the curtain.
     panel.oncancel = (e) => e.preventDefault();
-    panel.onkeydown = (e) => {
-      if (e.key.toLowerCase() === 'h' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        panel.close();
-      }
-    };
-    button('resumeScreen').onclick = () => panel.close();
-    panel.onclose = () => {
+    // close() queues a "close" event. Finish immediately, so a second
+    // keypress cannot create a curtain the old dialog will uncover later.
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
       clearInterval(ticker);
+      document.removeEventListener('keydown', onKey, true);
+      if (panel.open) panel.close();
       panel.remove();
       resume();
-    };
+      mirror();
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== 'h' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing)
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) finish();
+    }
+    document.addEventListener('keydown', onKey, true);
+    show.onclick = panel.onclose = finish;
     panel.showModal();
-    button('resumeScreen').focus();
+    show.focus();
   };
 }

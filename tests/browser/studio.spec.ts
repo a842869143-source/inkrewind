@@ -295,3 +295,31 @@ test('the English turn and comparison actions both fit a short portrait phone', 
     await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('camera permission cannot pin an old sample while the teacher waits', async ({ page }) => {
+  await page.goto('./?lang=en#demo');
+  await expect(page.locator('#tryQuiz')).toBeVisible();
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      new Promise((_, reject) => {
+        window.addEventListener(
+          'reject-media',
+          () => reject(new DOMException('Denied', 'NotAllowedError')),
+          { once: true },
+        );
+      });
+  });
+  await page.locator('#camera').click();
+  await expect(page.locator('#camera')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#capture')).toBeDisabled();
+  await expect(page.locator('#draw')).toBeDisabled();
+  await page.keyboard.press('s');
+  await page.keyboard.press('p');
+  await expect(page.locator('#saved li')).toHaveCount(1);
+  await expect(page.locator('#review')).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event('reject-media')));
+  await expect(page.locator('#camera')).toBeEnabled();
+  await expect(page.locator('#capture')).toBeEnabled();
+  await expect(page.locator('#draw')).toBeEnabled();
+  await expect(page.locator('#demoRow')).toBeVisible();
+});

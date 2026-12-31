@@ -14,6 +14,25 @@ import {
 import { thumb, type Frame, type Page } from './capture.ts';
 import { layers } from './paint.ts';
 import { laserPointer } from './laser.ts';
+import { isShape, shapeIcon, shapePoints, shapes, snappedEnd, type Shape } from './geometry.ts';
+
+const shapeNames: Record<Shape, string> = {
+  line: t('直线', 'Line'),
+  rectangle: t('矩形', 'Rectangle'),
+  ellipse: t('椭圆', 'Ellipse'),
+  triangle: t('三角形', 'Triangle'),
+  square: t('正方形', 'Square'),
+  circle: t('正圆', 'Circle'),
+};
+const shapeLabel = t('几何图形', 'Shapes');
+const hints: Record<Shape, string> = {
+  line: t('按住 Shift 对齐到 45°', 'Hold Shift to snap to 45°'),
+  rectangle: t('按住 Shift 画正方形', 'Hold Shift for a square'),
+  ellipse: t('按住 Shift 画正圆', 'Hold Shift for a circle'),
+  triangle: t('按住 Shift 画等边三角形', 'Hold Shift for equal sides'),
+  square: t('拖动调整正方形大小', 'Drag to size the square'),
+  circle: t('拖动调整圆的大小', 'Drag to size the circle'),
+};
 
 const pens = ['pen', 'highlight', 'arrow', 'eraser'] as const;
 const tools = ['laser', 'draw', 'question'] as const;
@@ -44,6 +63,12 @@ export const teachingMarkup = {
         ${action('pen', 'pen', t('画笔', 'Pen'), 'square', true)}
         ${action('highlight', 'highlight', t('荧光笔', 'Highlighter'), 'square', true)}
         ${action('arrow', 'arrow', t('箭头', 'Arrow'), 'square', true)}
+        <button type="button" class="square" id="shapeToggle" aria-keyshortcuts="G"
+          aria-label="${shapeLabel}" title="${shapeLabel} (G)" aria-controls="shapeMenu"
+          aria-expanded="false">${shapeIcon('shapes')}</button>
+        <div id="shapeMenu" role="group" aria-label="${shapeLabel}" hidden>
+          ${shapes.map((shape) => '<button type="button" id="shape-' + shape + '">' + shapeIcon(shape) + shapeNames[shape] + '</button>').join('')}
+        </div>
         ${action('eraser', 'eraser', t('点按擦除一笔或一个遮挡', 'Erase a stroke or cover'), 'square', true)}
       </div>
       <div id="swatches" role="group" aria-label="${t('颜色', 'Color')}">
@@ -73,8 +98,10 @@ type State = {
   pin: () => Page | undefined;
   prepare: () => void;
   change: () => void;
+  painted: (page: Page) => void;
 };
-type Gesture = { page: Page; id: number; start: Point; mark: Mark };
+type Instrument = Tool | Shape;
+type Gesture = { page: Page; id: number; start: Point; mark: Mark; shape?: Shape };
 const pressed = (id: string, on: boolean) => button(id).setAttribute('aria-pressed', String(on));
 export function teaching(state: State) {
   const workspace = el('workspace'),
@@ -87,23 +114,31 @@ export function teaching(state: State) {
   let bitmap: ImageBitmap | undefined;
   let current: Frame | undefined;
   let epoch = 0;
-  let tool: Tool | undefined;
-  let lastPen: Ink['kind'] = 'pen';
+  let tool: Instrument | undefined;
+  let lastPen: Ink['kind'] | Shape = 'pen';
   let thick = false;
   const colors = [0, 0];
-  let pendingThumb = false;
+  const pendingThumb = new WeakSet<Page>();
   let frameRequest = 0;
   let pendingReveal = 0;
   let menuOpen = false;
+  const shapeToggle = button('shapeToggle'),
+    shapeMenu = el('shapeMenu');
+  const shapeButtons = shapes.map((shape) => button('shape-' + shape));
   function paint() {
     cancelAnimationFrame(frameRequest);
     frameRequest = 0;
     if (!bitmap) return;
     const page = state.page();
+    if (page && page !== current) return;
     ctx.drawImage(bitmap, 0, 0);
     if (!page) return;
     const { marks, revealed } = page.notes;
-    layers(ctx, drawing ? [...marks, drawing.mark] : marks, page.masks, 'screen', revealed);
+    const mark = drawing?.mark;
+    const previewMark =
+      mark && (!drawing?.shape || mark.kind === 'question' || mark.points.length > 1);
+    layers(ctx, previewMark ? [...marks, mark] : marks, page.masks, 'screen', revealed);
+    state.painted(page);
   }
   function preview() {
     if (!frameRequest) frameRequest = requestAnimationFrame(paint);
@@ -112,10 +147,10 @@ export function teaching(state: State) {
     const page = state.page();
     if (!page) return;
     if (!bitmap) {
-      pendingThumb = true;
+      pendingThumb.add(page);
       return;
     }
-    pendingThumb = false;
+    pendingThumb.delete(page);
     // Thumbnails stay closed even if the presenter has revealed every answer.
     ctx.drawImage(bitmap, 0, 0);
     layers(ctx, page.notes.marks, page.masks, 'screen');
@@ -134,14 +169,44 @@ export function teaching(state: State) {
       bitmap = img;
       review.width = img.width;
       review.height = img.height;
-      if (pendingThumb) updateThumb();
+      review.setAttribute('aria-busy', 'false');
+      const page = state.page();
+      if (page && pendingThumb.has(page)) updateThumb();
       else paint();
     } catch {
-      if (epoch === token)
+      if (epoch === token) {
+        review.setAttribute('aria-busy', 'false');
         toast(t('这一页读取失败，请重新打开。', 'Could not read this page. Open it again.'));
+      }
     }
   }
+  function closeShapes(restore = false) {
+    if (shapeMenu.hidden) return;
+    shapeMenu.hidden = true;
+    shapeToggle.setAttribute('aria-expanded', 'false');
+    if (restore) shapeToggle.focus({ preventScroll: true });
+  }
+  function cancelDrawing() {
+    if (!drawing) return;
+    drawing = undefined;
+    paint();
+  }
+  function geometry() {
+    if (!shapeMenu.hidden) {
+      closeShapes(true);
+      return;
+    }
+    if (!state.canPin()) return;
+    if (!tool || tool === 'question' || tool === 'laser') select(lastPen);
+    if (!state.page() || el('inkOptions').hidden) return;
+    menu(false);
+    cancelDrawing();
+    shapeToggle.setAttribute('aria-expanded', 'true');
+    shapeMenu.hidden = false;
+    shapeButtons[isShape(tool) ? shapes.indexOf(tool) : 0].focus({ preventScroll: true });
+  }
   function menu(open: boolean) {
+    if (open) closeShapes();
     menuOpen = open;
     workspace.classList.toggle('tools-open', open);
     button('toolsToggle').setAttribute('aria-expanded', String(open));
@@ -180,12 +245,25 @@ export function teaching(state: State) {
       button('resetAnswers').disabled = !seen;
     } else {
       for (const id of pens) pressed(id, tool === id);
+      const shape = isShape(tool) ? tool : undefined;
+      pressed('shapeToggle', !!shape);
+      const symbol = shape ?? 'shapes';
+      if (shapeToggle.dataset.icon !== symbol) {
+        shapeToggle.innerHTML = shapeIcon(symbol);
+        shapeToggle.dataset.icon = symbol;
+        const label = shape ? shapeLabel + ' · ' + shapeNames[shape] : shapeLabel;
+        shapeToggle.title = label + ' (G)';
+        shapeToggle.setAttribute('aria-label', label);
+        for (const name of shapes) pressed('shape-' + name, name === shape);
+      }
       const erasing = tool === 'eraser';
       el('swatches').hidden = button('weight').hidden = erasing;
       pressed('weight', thick);
       el('inkHint').textContent = erasing
         ? t('点一下擦除一笔或一个答案框', 'Tap a stroke or cover to erase it')
-        : t('按住 Shift 画直线', 'Hold Shift for a straight line');
+        : shape
+          ? hints[shape]
+          : t('按住 Shift 画直线', 'Hold Shift for a straight line');
       const p = Number(tool === 'highlight');
       palette[p].forEach(([color, title], i) => {
         const swatch = button('color' + i);
@@ -199,25 +277,24 @@ export function teaching(state: State) {
   function stop() {
     clearTimeout(pendingReveal);
     menu(false);
+    closeShapes();
     tap = undefined;
     clearLaser();
-    if (drawing) {
-      drawing = undefined;
-      paint();
-    }
+    cancelDrawing();
     tool = undefined;
     render();
   }
   function sync() {
     const frame = state.frame();
     if (current !== frame) {
+      closeShapes();
       clearTimeout(pendingReveal);
       clearLaser();
       epoch++;
       bitmap?.close();
       bitmap = undefined;
       drawing = undefined;
-      pendingThumb = false;
+      review.setAttribute('aria-busy', String(!!frame));
       tap = undefined;
       current = frame;
       ctx.clearRect(0, 0, review.width, review.height);
@@ -227,7 +304,7 @@ export function teaching(state: State) {
     }
     for (const id of [...tools, 'toolsToggle']) button(id).disabled = !state.canPin();
   }
-  function select(next: Tool) {
+  function select(next: Instrument) {
     menu(false);
     if (next === tool) {
       stop();
@@ -251,7 +328,8 @@ export function teaching(state: State) {
   }
   function history(redo: boolean) {
     const page = state.page();
-    if (!page || !tool || tool === 'laser') return;
+    if (!page || !tool || tool === 'laser' || !bitmap) return;
+    if (redo ? !page.notes.canRedo : !page.notes.canUndo) return;
     drawing = undefined;
     if (redo) page.notes.redo();
     else page.notes.undo();
@@ -300,18 +378,73 @@ export function teaching(state: State) {
   button('endTool').onclick = stop;
   button('undoNote').onclick = () => history(false);
   button('redoNote').onclick = () => history(true);
+  shapeToggle.onclick = geometry;
+  shapeMenu.onkeydown = (e) => {
+    const i = shapeButtons.indexOf(e.target as HTMLButtonElement);
+    const shifts: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -3,
+      ArrowDown: 3,
+      Home: -i,
+      End: shapes.length - 1 - i,
+    };
+    if (e.key === 'Escape') closeShapes(true);
+    else if (Object.hasOwn(shifts, e.key)) {
+      shapeButtons[(i + shifts[e.key] + shapes.length) % shapes.length].focus({
+        preventScroll: true,
+      });
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  shapeButtons.forEach((b, i) => {
+    b.onclick = () => {
+      cancelDrawing();
+      closeShapes(true);
+      lastPen = tool = shapes[i];
+      render();
+    };
+  });
+  const outsideShapes = (e: Event) => !(e.target as Element).closest('#shapeMenu,#shapeToggle');
+  document.addEventListener('focusin', (e) => {
+    if (!shapeMenu.hidden && outsideShapes(e)) closeShapes();
+  });
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (shapeMenu.hidden || !outsideShapes(e)) return;
+      closeShapes();
+      // A tap on the paper to dismiss the picker must not ink or erase the page.
+      if (stage.contains(e.target as Node)) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+  window.addEventListener('blur', () => {
+    closeShapes();
+    cancelDrawing();
+    tap = undefined;
+    clearTimeout(pendingReveal);
+  });
   button('weight').onclick = () => {
+    cancelDrawing();
     thick = !thick;
     render();
   };
   for (const id of pens)
     button(id).onclick = () => {
+      closeShapes();
+      cancelDrawing();
       if (id !== 'eraser') lastPen = id;
       tool = id;
       render();
     };
   palette[0].forEach((_, i) => {
     button('color' + i).onclick = () => {
+      cancelDrawing();
       colors[Number(tool === 'highlight')] = i;
       render();
     };
@@ -361,12 +494,12 @@ export function teaching(state: State) {
       tool === 'question'
         ? { kind: tool, ...rectangle(start, start) }
         : {
-            kind: tool,
+            kind: isShape(tool) ? 'pen' : tool,
             points: [start],
             color: palette[p][colors[p]][0],
             width: (p ? 38 : 6.5) * unit() * (thick ? 1.8 : 1),
           };
-    drawing = { page, id: e.pointerId, start, mark };
+    drawing = { page, id: e.pointerId, start, mark, shape: isShape(tool) ? tool : undefined };
     preview();
   });
   function extend(e: PointerEvent) {
@@ -375,29 +508,14 @@ export function teaching(state: State) {
     const next = point(e, true);
     if (!next) return;
     if (mark.kind === 'question') Object.assign(mark, rectangle(start, next));
+    else if (drawing.shape)
+      mark.points = shapePoints(drawing.shape, start, next, review, e.shiftKey);
+    else if (e.shiftKey || mark.kind === 'arrow')
+      mark.points = [start, e.shiftKey ? snappedEnd(start, next, review) : next];
     else {
-      if (e.shiftKey || mark.kind === 'arrow') {
-        if (e.shiftKey) {
-          const angle = Math.PI / 4;
-          const a = Math.round(Math.atan2(next.y - start.y, next.x - start.x) / angle) * angle;
-          const dx = Math.cos(a),
-            dy = Math.sin(a);
-          const extent = (at: number, delta: number, limit: number) =>
-            Math.abs(delta) < 1e-8 ? Infinity : (delta > 0 ? limit - at : -at) / delta;
-          const d = Math.min(
-            Math.hypot(next.y - start.y, next.x - start.x),
-            extent(start.x, dx, review.width),
-            extent(start.y, dy, review.height),
-          );
-          next.x = Math.max(0, Math.min(review.width, start.x + dx * d));
-          next.y = Math.max(0, Math.min(review.height, start.y + dy * d));
-        }
-        mark.points = [start, next];
-      } else {
-        const last = mark.points.at(-1)!;
-        if (Math.hypot(next.x - last.x, next.y - last.y) > unit() && mark.points.length < 3000)
-          mark.points.push(next);
-      }
+      const last = mark.points.at(-1)!;
+      if (Math.hypot(next.x - last.x, next.y - last.y) > unit() && mark.points.length < 3000)
+        mark.points.push(next);
     }
     preview();
   }
@@ -428,9 +546,13 @@ export function teaching(state: State) {
     }
     if (!drawing || drawing.id !== e.pointerId) return;
     extend(e);
-    const { mark, page } = drawing;
+    const { mark, page, shape } = drawing;
     drawing = undefined;
-    if (mark.kind === 'question' && (mark.w < 12 * unit() || mark.h < 12 * unit())) {
+    if (
+      page !== state.page() ||
+      (shape && mark.kind !== 'question' && mark.points.length < 2) ||
+      (mark.kind === 'question' && (mark.w < 12 * unit() || mark.h < 12 * unit()))
+    ) {
       paint();
       return;
     }
@@ -448,6 +570,7 @@ export function teaching(state: State) {
       }
     });
   function shortcut(e: KeyboardEvent) {
+    if (e.isComposing) return false;
     const key = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) {
       if (tool && tool !== 'laser' && (key === 'z' || key === 'y')) {
@@ -455,6 +578,14 @@ export function teaching(state: State) {
         return true;
       }
       return false;
+    }
+    if (key === 'g') {
+      if (!e.repeat) geometry();
+      return true;
+    }
+    if (key === 'escape' && !shapeMenu.hidden) {
+      closeShapes(true);
+      return true;
     }
     if (key === 'escape' && (tool || menuOpen)) {
       stop();
@@ -479,5 +610,14 @@ export function teaching(state: State) {
   });
   menu(false);
   render();
-  return { sync, stop, step, shortcut, updateThumb, active: () => !!tool };
+  return {
+    sync,
+    stop,
+    step,
+    shortcut,
+    updateThumb,
+    geometry,
+    ready: () => !!bitmap && current === state.page(),
+    active: () => !!tool,
+  };
 }

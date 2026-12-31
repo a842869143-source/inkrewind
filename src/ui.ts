@@ -61,7 +61,11 @@ export function initLanguage() {
   };
 }
 export function modal(title: string, content: string, onclose?: () => void) {
+  // close() removes a dialog from the top layer synchronously. The close
+  // event is queued, so another action in this task could still find its IDs.
+  document.querySelectorAll('dialog[data-panel]:not([open])').forEach((old) => old.remove());
   const dialog = document.createElement('dialog');
+  dialog.dataset.panel = '';
   dialog.setAttribute('aria-label', title);
   el('toast').hidden = true;
   dialog.innerHTML =

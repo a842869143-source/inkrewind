@@ -37,6 +37,12 @@ test('rotate with a closed answer and name mask, undo, and keep a fresh crop', a
   await page.locator('#trimApply').click();
   await expect(page.locator('#review')).toHaveAttribute('width', '900');
   expect(await pixel(page, '#review', 0.9, 0.12)).toEqual([19, 25, 35]);
+  // Empty annotation history must leave the independent crop undo intact.
+  await page.keyboard.press('p');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+y');
+  await expect(page.locator('#restore')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.locator('#restore').click();
   await expect(page.locator('#review')).toHaveAttribute('width', '1440');
   expect(await pixel(page, '#review', 0.12, 0.1)).toEqual([19, 25, 35]);
@@ -111,4 +117,46 @@ test('blank paper outranks a passing mention in the organizer on small phones', 
   await search.press('Enter');
   await expect(page.locator('#pen')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#reviewTitle')).toHaveText('1 / 1');
+});
+
+test('a delayed decode cannot accept an invisible name mask or leave an unmasked thumbnail', async ({
+  page,
+}) => {
+  await page.goto('./?lang=en#quiz');
+  const review = page.locator('#review');
+  await expect(page.locator('#progress')).toHaveText('0 / 3');
+  await expect(review).toHaveAttribute('aria-busy', 'false');
+  await page.evaluate(() => {
+    const original = window.createImageBitmap;
+    window.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => {
+      window.createImageBitmap = original;
+      return new Promise<ImageBitmap>((resolve, reject) => {
+        window.addEventListener('allow-decode', () => original(...args).then(resolve, reject), {
+          once: true,
+        });
+      });
+    }) as typeof createImageBitmap;
+  });
+  await page.locator('#prev').click();
+  await expect(review).toHaveAttribute('aria-busy', 'true');
+  await page.locator('#redact').click();
+  await drag(page, '#review', [0.25, 0.25], [0.45, 0.45]);
+  await expect(page.locator('#unmask')).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('allow-decode')));
+  await expect(review).toHaveAttribute('aria-busy', 'false');
+  await drag(page, '#review', [0.25, 0.25], [0.45, 0.45]);
+  await expect(page.locator('#unmask')).toBeEnabled();
+  await page.locator('#next').click();
+  await page.locator('#arrange').click();
+  const photo = page.locator('#arrangeList img').first();
+  const color = await photo.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(img, 0, 0);
+    return Array.from(ctx.getImageData(c.width * 0.35, c.height * 0.35, 1, 1).data).slice(0, 3);
+  });
+  expect(color.every((channel) => channel < 45)).toBe(true);
 });

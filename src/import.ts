@@ -1,3 +1,4 @@
+import { type CardSource, sourceLimit, tableText } from './card-pairs.ts';
 import { canvas, still, type Frame } from './capture.ts';
 import { readPdf, readClass, type DeskFiles } from './desk-files.ts';
 import { button, el, input, t, toast } from './ui.ts';
@@ -23,6 +24,7 @@ async function decode(file: File, at: number) {
   }
 }
 type Importer = DeskFiles & {
+  cards: (source: CardSource) => void;
   video: (file: File) => void;
   add: (frame: Frame) => boolean;
   space: () => number;
@@ -40,6 +42,31 @@ export function importMedia(desk: Importer) {
     if (!files.length || opener.disabled || document.querySelector('dialog[open]')) return;
     const first = files[0];
     if (files.length === 1) {
+      if (/\.(csv|tsv)$/i.test(first.name)) {
+        if (first.size > sourceLimit * 4)
+          return toast(
+            t('表格过大，每次最多导入 320 题。', 'Table too large. Open up to 320 rows at a time.'),
+          );
+        const token = ++sequence;
+        opener.disabled = true;
+        try {
+          const text = tableText(new Uint8Array(await first.arrayBuffer()));
+          if (token !== sequence || document.querySelector('dialog[open]')) return;
+          if (!text.trim()) return toast(t('表格为空，请检查内容。', 'This table is empty.'));
+          desk.cards({ text, type: /\.csv$/i.test(first.name) ? 'csv' : 'tsv' });
+        } catch {
+          if (token === sequence)
+            toast(
+              t(
+                '无法读取表格。请导出为 UTF-8 CSV，或直接粘贴两列。',
+                'Use a UTF-8 CSV file or paste two columns.',
+              ),
+            );
+        } finally {
+          if (token === sequence) opener.disabled = false;
+        }
+        return;
+      }
       if (/\.inkrewind$/i.test(first.name)) return readClass(first, desk);
       if (first.type === 'application/pdf' || /\.pdf$/i.test(first.name))
         return readPdf(first, desk);
@@ -51,8 +78,8 @@ export function importMedia(desk: Importer) {
     if (!files.every((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type))) {
       toast(
         t(
-          '请选择一份 PDF 或课件、一段视频，或一组 PNG、JPG、WebP 图片。',
-          'Choose one PDF, lesson or video, or a set of PNG, JPEG or WebP images.',
+          '请选择一份 PDF、课件、CSV、TSV、一段视频，或一组 PNG、JPG、WebP 图片。',
+          'Choose one PDF, lesson, CSV, TSV or video, or a set of PNG, JPEG or WebP images.',
         ),
       );
       return;
@@ -92,8 +119,8 @@ export function importMedia(desk: Importer) {
     }
   }
   opener.title = t(
-    '打开 PDF、图片、视频或 .inkrewind 课件',
-    'Open a PDF, images, a video or an .inkrewind lesson',
+    '打开课件、PDF、图片、视频、CSV 或 TSV 表格',
+    'Open a lesson, PDF, images, video, CSV or TSV',
   );
   opener.onclick = () => picker.click();
   picker.onchange = () => {
@@ -102,8 +129,22 @@ export function importMedia(desk: Importer) {
     void receive(files);
   };
   document.addEventListener('paste', (e) => {
-    if ((e.target as HTMLElement).closest('input[type="text"],textarea,[contenteditable],dialog'))
+    if (
+      document.querySelector('dialog[open]') ||
+      (e.target instanceof Element &&
+        e.target.closest('input[type="text"],input[type="search"],textarea,[contenteditable]'))
+    )
       return;
+    // Spreadsheet apps often offer a bitmap as well as plain text. Route
+    // tabular text to a private preview first to keep answers off the desk.
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (text.includes('\t') && text.trim()) {
+      e.preventDefault();
+      if (text.length > sourceLimit)
+        return toast(t('一次最多 320 题，请分批粘贴。', 'Paste at most 320 pairs at a time.'));
+      desk.cards({ text, type: 'tsv' });
+      return;
+    }
     const pictures = Array.from(e.clipboardData?.files || []).filter((f) =>
       f.type.startsWith('image/'),
     );

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Teach from a PDF</strong>&nbsp; · &nbsp;<a href="https://a842869143-source.github.io/inkrewind/?lang=en#quiz">Try a quiz</a>
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#quiz">Quiz</a>&nbsp; · &nbsp;<a href="https://a842869143-source.github.io/inkrewind/?lang=en#cards">Make cards</a>&nbsp; · &nbsp;<a href="https://a842869143-source.github.io/inkrewind/?lang=en#drill">Self-test</a>
 </p>
 
 <p align="center">
@@ -41,6 +41,25 @@
 
 In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#demo), click **Turn page**, then **Side by side**. InkRewind puts the 3–4–5 triangle beside the new park problem. The demo needs no camera permission.
 
+## Turn two columns into a self-test
+
+[Open the vocabulary list](https://a842869143-source.github.io/inkrewind/?lang=en#cards) and choose **Create pages**. Eight phrases fill two sheets with the answers covered. Press `D` or choose **Self-test**. How would you say “turn left” in Chinese?
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#cards">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-cards-en.webp">
+      <img width="100%" src="docs/assets/cards-en.webp" alt="Two pasted columns become a self-test. Only the translation of “turn left” is visible.">
+    </picture>
+  </a>
+</p>
+
+1. **Recall, then reveal.** Press Space to check your answer, then `1` for **Again** or `2` for **Got it**. Shuffle the remaining questions or zoom in on one. Prefer geometry? [Try nine questions](https://a842869143-source.github.io/inkrewind/?lang=en#drill).
+2. **Take another pass.** Retry only the answers you missed or choose **Export pages** for a practice copy of the whole sheets containing them. Closing the test clears your scores and leaves your teaching position intact.
+3. **Bring your own list.** Press `T` to paste two spreadsheet columns or type one `question | answer` per line. You can also open CSV or TSV, skip the header, reverse the sides and preview before creating pages. Four pairs fit on a page, up to 320 pairs and 48 characters per side. Keep the original table to edit the wording later.
+
+[Two-column CSV](https://github.com/a842869143-source/inkrewind/releases/latest/download/directions.csv) · [Vocabulary lesson](https://github.com/a842869143-source/inkrewind/releases/latest/download/vocabulary-en.inkrewind) · [Watch the 24 s demo](https://github.com/a842869143-source/inkrewind/releases/latest/download/InkRewind-en.mp4)
+
 ## One problem, two handouts
 
 [Try the geometry quiz](https://a842869143-source.github.io/inkrewind/?lang=en#quiz). Ask for the length of the hypotenuse. Click **Reveal next** to work through the calculation, the answer and the area of the blue square. Tap a number to go out of order.
@@ -67,6 +86,8 @@ In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#de
 
 **Hand it out.** **Practice** covers every answer box and removes all ink. **Lesson** shows the answers and keeps your annotations. Use **Cover names** separately for faces and personal details. Check every page before sharing.
 
+**Save paper.** Choose pages in the export preview. [A4 pairs](https://github.com/a842869143-source/inkrewind/releases/latest/download/two-en.pdf) fits two to a sheet and chooses the orientation. [A4 notes](https://github.com/a842869143-source/inkrewind/releases/latest/download/notes-en.pdf) puts three pages on the left and ruled space for working on the right.
+
 ## Pick up on a different computer
 
 <p align="center">
@@ -80,23 +101,38 @@ In the [sample lesson](https://a842869143-source.github.io/inkrewind/?lang=en#de
 
 Download the [editable geometry lesson](https://github.com/a842869143-source/inkrewind/releases/latest/download/classroom-en.inkrewind) and choose **Open file** in [InkRewind](https://a842869143-source.github.io/inkrewind/?lang=en#demo). It opens on page 2. Press `PageDown` to reveal a step. Draw on the triangle, save your changes and take them to the next classroom.
 
-1. **Arrange the pages.** Press `O` to reorder thumbnails or insert blank or squared paper. Choose **Pin to compare**, then select a second page to show a formula beside a later problem.
+1. **Arrange pages.** Press `O` to reorder thumbnails. Use **Duplicate page** to try another solution on a copy. Choose **Pin to compare**, then a second page, to show both solutions together.
 2. **Straighten a sheet.** Select a saved page and press `C` to rotate or trim the margins. Name masks and answer boxes follow the page. The preview warns before dropping strokes that cross the crop. You have up to 12 seconds to undo a crop or deletion before your next edit.
 3. **Save your lesson.** Press `Ctrl S` to download an `.inkrewind` file. It keeps your page order, current page, ink and answer boxes. Answers start covered again. Opening a file appends its pages to any existing lesson.
 
 **Editable lessons contain the answers.** Send students a [practice PDF](https://github.com/a842869143-source/inkrewind/releases/latest/download/practice-en.pdf). Name masks permanently replace the covered pixels in the downloaded lesson. Strokes touching them are removed. [File format and limits](docs/lesson-format.md)
 
+## Preview the next problem while students finish this one
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/inkrewind/?lang=en#quiz">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/phone-project-en.webp">
+      <img width="100%" src="docs/assets/project-en.webp" alt="A teacher previews the park problem on page 3. The projector still shows the first step of the triangle solution on page 2.">
+    </picture>
+  </a>
+</p>
+
+1. Set your displays to **Extend**. [Open three example sheets](https://a842869143-source.github.io/inkrewind/?lang=en#quiz), press `V`, allow the popup if asked and move the waiting window to the projector.
+2. Back on the teacher’s screen, select a saved page and check the name masks. Press `V` again to show it. Students see zoom, ink, laser movements and reveals. The controls, thumbnails and live camera stay on your desk.
+3. Turn the page to freeze the projected image. Press `V` to show the new page. Use `H` to hide the screen. The timer never uncovers it. Hiding a frozen page clears it, so choose a page to show again.
+
 ## Bring it to class
 
 [Print the one-page classroom guide (A4 PDF)](docs/desk-en.pdf) for the desk beside the projector. Scan the code to try the quiz or look up the keys for presenting, hiding the screen and saving a lesson.
 
-**Start with blank paper.** Use the search icon and type “blank”. On a large screen, choose **Blank page** under the sample thumbnails. Your new lesson starts with one clean sheet.
+**Draw on paper.** Press `N` for blank, graph, axes, dotted, ruled, Hanzi, handwriting or music paper in either orientation. Press `G` for lines, rectangles, squares, circles, ellipses and triangles. To start fresh, search for “Blank page”.
 
 **Change worksheets or allow thinking time.** Press `H` to cover the screen. Choose 1, 3 or 5 minutes. The screen stays covered when time runs out. Press `H` again or click **Show screen** to return. A camera stays connected while capture pauses.
 
 **Phone as a document camera.** Open [InkRewind](https://a842869143-source.github.io/inkrewind/?lang=en#demo), tap **Start camera** and steady the phone over your paper. A webcam or USB document camera works on a computer, too.
 
-**Phone and projector.** Connect both devices to the same Wi-Fi. Choose **Pair phone** on the computer. Scan its private code with your phone. Check that the six digits match before accepting, then keep both tabs open.
+**Phone as camera.** Connect both devices to the same Wi-Fi. Choose **Pair phone** on the computer. Scan its private code with your phone. Check that the six digits match before accepting, then keep both tabs open.
 
 **Offline.** On the web, open the magnifying glass and wait for **Offline ready** before disconnecting. The browser caches the app only. Save your lesson separately.
 
@@ -111,7 +147,7 @@ Download the [editable geometry lesson](https://github.com/a842869143-source/ink
   </a>
 </p>
 
-Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share app** to choose the public demo or the quiz. The QR code excludes your pages, annotations and pairing details.
+Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share app** to choose a public rewind, quiz, self-test or card example. The QR code excludes your pages, annotations and pairing details.
 
 ## Keep the steps that matter
 
@@ -126,8 +162,11 @@ Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share a
 
 | Keys | Action |
 | --- | --- |
-| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd> | Search for a tool, then press Enter |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd> | Browse Prep, Teach, Study and Share or search for a tool |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>O</kbd> or <kbd>S</kbd> | Open a file or save a lesson |
+| <kbd>T</kbd> <kbd>D</kbd> | Make cards or start a self-test. Space reveals, 1 marks Again and 2 marks Got it |
+| <kbd>N</kbd> <kbd>G</kbd> | Choose paper or draw a shape |
+| <kbd>V</kbd> | Open student view, show a saved page or freeze it |
 | <kbd>O</kbd> <kbd>C</kbd> | Organize pages, crop or rotate the selected page |
 | <kbd>PageDown</kbd> <kbd>PageUp</kbd> | Reveal or reverse one step, then advance or go back a page |
 | <kbd>←</kbd> <kbd>→</kbd> | Browse saved pages. Presentation stops at the last page to avoid showing a live feed |
@@ -148,6 +187,8 @@ Share this [demo card](docs/assets/cover-en.png) with a colleague. Use **Share a
 Faint pencil, repeated layouts, a partial wipe or a moving camera can fool the detector. Fill the view with the paper or board. Dense images can shorten the rewind window. Rewind works with auto-save off.
 
 **Open file** accepts an unlocked PDF up to 32 MiB. Each selected page becomes an image up to 2048 pixels on the long edge. The original file stays intact. A lesson can hold up to 80 pages with a 48 MiB budget for images and previews. Import large documents in smaller selections.
+
+For two-column lists use UTF-8 CSV or TSV. UTF-16 with a byte order mark also works. Let your spreadsheet quote commas and line breaks. New sheets, copies and vocabulary pages share the same lesson limits.
 
 You can also open multiple PNG, JPEG or WebP images, or one video. Image files can be up to 32 MiB each. The longest edge is scaled to at most 2048 pixels. Split unusually long screenshots before importing. Videos play muted at normal speed. Codec support depends on the browser.
 

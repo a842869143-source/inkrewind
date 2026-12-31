@@ -74,7 +74,7 @@ export function saveClass(
     <div class="name-field"><input type="text" id="className" maxlength="64" autocomplete="off" spellcheck="false"><span>.inkrewind</span></div>
     <p>${t('只保存已存的页面、笔迹和答案框。下次在「打开文件」中选取课件，就能接着编辑。', 'Includes saved pages, ink and answer boxes. Choose Open file next time to keep editing.')}</p>
     <p class="class-note">${t('教师自用，课件含可揭晓的答案。发给学生请导出练习 PDF。', 'For teachers. Answers can be revealed. Send students a practice PDF instead.')}</p>
-    ${redacted ? `<p class="class-note">${t('遮住的姓名会永久抹除，触及遮挡区域的笔迹也会移除。', 'Name masks are permanent. Strokes that touch a mask will be removed.')}</p>` : ''}
+    ${redacted ? `<p class="class-note">${t('遮住的姓名会永久抹除，触及遮挡区域的笔迹也会移除。请另行检查课件名称。', 'Name masks are permanent. Strokes that touch a mask will be removed. Check the lesson name separately.')}</p>` : ''}
     <div class="lesson-foot"><span id="fileStatus" role="status">${pageCount(book.length)}</span>
     <button class="primary" id="writeClass" type="submit">${t('下载课件', 'Download lesson')}</button></div>
   </form>`,

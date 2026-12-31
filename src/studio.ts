@@ -1,4 +1,5 @@
 import { action as btn, el, repo, t, zh } from './ui.ts';
+import { audienceBar } from './audience.ts';
 import { teachingMarkup } from './teaching.ts';
 import { icon } from './icons.ts';
 
@@ -11,7 +12,7 @@ export function studio() {
     ${btn('pair', 'phone', t('连接手机', 'Pair phone'), 'ghost')}
     ${btn('file', 'folder', t('打开文件', 'Open file'), 'ghost')}
     ${btn('saveLesson', 'lesson', t('保存课件', 'Save lesson'), 'ghost')}
-    <input hidden type="file" id="videoFile" multiple accept=".inkrewind,.pdf,application/pdf,video/*,image/png,image/jpeg,image/webp">
+    <input hidden type="file" id="videoFile" multiple accept=".inkrewind,.csv,.tsv,.pdf,application/pdf,video/*,image/png,image/jpeg,image/webp">
   </div>
   <nav aria-label="${t('工具与偏好', 'Tools and preferences')}">
     <span class="privacy" id="privacy">${icon('lock')}${t('画面留在本机', 'On this device')}</span>
@@ -25,6 +26,7 @@ export function studio() {
 <main>
 <section class="station" aria-label="${t('展台', 'Document camera')}">
   <div id="workspace">
+    ${audienceBar}
     <div class="viewbar row">
       <div class="status row" id="demoRow">
         <span class="sample">${icon('book')}${t('示例讲义', '<span>Sample<span class="long-detail"> lesson</span></span>')}</span>
@@ -72,7 +74,7 @@ export function studio() {
         <canvas id="review" width="1440" height="900" hidden aria-label="${t('回看画面', 'Review')}"></canvas>
       </div>
       <svg id="beam" hidden aria-hidden="true"><path/><path/><circle r="6"/></svg>
-      <div id="dropHint">${icon('folder')}${t('松开以打开 PDF、课件、图片或视频', 'Drop a PDF, lesson, images or a video')}</div>
+      <div id="dropHint">${icon('folder')}${t('松开以打开讲义、图片、视频或两列表格', 'Drop a lesson, PDF, image, video, CSV or TSV')}</div>
       <div id="emptyDesk" hidden>${icon('photo')}<strong>${t('拖入 PDF、课件或图片，也可粘贴截图', 'Drop a PDF, lesson or images, or paste a screenshot')}</strong>${btn('chooseFile', 'folder', t('选择文件', 'Browse files'), 'primary')}</div>
       <div id="tag"></div>
       <div id="zoomHint" hidden></div>
@@ -108,7 +110,7 @@ export function studio() {
   </div>
 </section>
 <aside aria-labelledby="pagesTitle">
-  <div class="pages-heading"><h2 id="pagesTitle">${t('已存页面', 'Saved pages')}</h2><span id="count">0</span><span id="savedNotice" role="status"></span><div class="spacer"></div>${btn('arrange', 'grid', t('整理', 'Organize'), 'ghost')}${btn('clear', 'trash', t('清空', 'Clear all'), 'square', true)}</div>
+  <div class="pages-heading"><h2 id="pagesTitle">${t('已存页面', 'Saved pages')}</h2><span id="count">0</span><span id="savedNotice" role="status"></span><div class="spacer"></div><button type="button" id="cardShortcut" class="ghost">${icon('cards')}<span>${t('制卡', 'Cards')}</span></button><button type="button" class="square" id="addSheet" aria-label="${t('添加纸张', 'Add paper')}">${icon('sheet')}<span>${t('纸张', 'Paper')}</span></button>${btn('arrange', 'grid', t('整理', 'Organize'), 'ghost')}${btn('clear', 'trash', t('清空', 'Clear all'), 'square', true)}</div>
   <div id="classTitle" hidden></div>
   <div id="pages">
     <ol id="saved"></ol>
@@ -117,15 +119,19 @@ export function studio() {
       <span class="page-caption"><strong></strong><small></small></span>
     </button>
     <div id="firstSheet" hidden>
-      <button id="useSheet">${icon('plus')}<span>${t('导入讲义', 'Import pages')}</span></button>
+      <button id="makeCards" title="${t('粘贴表格，生成问答卡', 'Make cards from two columns')} (T)">${icon('cards')}<span>${t('粘贴制卡', 'Make cards')}</span></button>
       <button id="blankStart">${icon('pen')}<span>${t('白纸开讲', 'Blank page')}</span></button>
     </div>
   </div>
   <div id="empty">${icon('stack')}<p>${t('翻页或擦除时，上一张稳定的画面会出现在这里。', 'When you turn a page or wipe the board, the last steady view appears here.')}</p></div>
   <div class="export-footer">
     <div id="hint"><span id="hintLabel"></span><button type="button" id="recoverDemo" hidden>${icon('book')}${t('取回示例页', 'Recover sample pages')}${icon('right')}</button></div>
-    <button id="tryQuiz" hidden><span class="answer-chip">${icon('question')}</span><span>${t('试试分步揭晓', 'Try a guided quiz')}</span>${icon('right')}</button>
-    ${btn('sideBySide', 'split', t('两页同屏', 'Side by side'), 'border')}
+    <div id="exerciseRow" hidden><button id="tryQuiz" hidden><span class="answer-chip">${icon('question')}</span><span>${t('分步揭晓', '<span class="long-label">Guided </span>quiz')}</span></button>
+    <button type="button" id="startRecall" hidden>${icon('recall')}<span>${t('抽题自测', 'Self-test')}</span><small id="recallCount"></small></button></div>
+    <div id="viewActions">
+      ${btn('sideBySide', 'split', t('两页同屏', 'Compare'), 'border')}
+      <button type="button" id="audience" class="border" aria-label="${t('学生屏', 'Student view')}">${icon('audience')}<span>${t('学生屏', '<span class="long-label">Student view</span><span class="short-label">Project</span>')}</span></button>
+    </div>
     ${btn('export', 'download', t('导出与分享', 'Export & share'), 'primary')}
   </div>
 </aside>
