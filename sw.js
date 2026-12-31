@@ -1,4 +1,4 @@
-const version="d4472c0f5908", assets=["app.js","app.webmanifest","chunk-27DNDZXZ.js","chunk-6HR5AZRO.js","chunk-7CUN4O5H.js","chunk-GS6BGD3S.js","chunk-HUM7MJMV.js","chunk-MJA2MAVN.js","chunk-PI6NLP5D.js","chunk-SXZN2AHH.js","chunk-TQCJAY4X.js","chunk-XX27G4R2.js","chunk-YGADZAPY.js","chunk-ZHTFVABJ.js","chunk-ZSWFTDNM.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","ink-cat.webp","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
+const version="ae4cedaac938", assets=["app.js","app.webmanifest","chunk-2GCI5GGK.js","chunk-5FSFZVPB.js","chunk-6HR5AZRO.js","chunk-7CUN4O5H.js","chunk-ATVB6ILT.js","chunk-F5EKVREO.js","chunk-HUM7MJMV.js","chunk-JZ2F3QNU.js","chunk-MJA2MAVN.js","chunk-SWRPD63U.js","chunk-T24FQKXR.js","chunk-XXP2QLFN.js","chunk-YGADZAPY.js","chunk-ZSWFTDNM.js","fraunces.woff2","icon-192.png","icon-512.png","icon.svg","index.html","ink-cat.webp","jakarta.woff2","kalam.woff2","notices.txt","studio.css"];
 // Cache only the published shell. No images, frames, user URLs or signaling requests.
 const prefix = 'inkrewind:' + self.registration.scope + ':';
 const active = prefix + version;

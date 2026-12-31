@@ -777,8 +777,10 @@ aside {
   padding: 15px var(--gutter) 0;
   gap: 9px;
 }
-.pages-heading .square {
+.pages-heading #clear {
   margin-right: -8px;
+}
+.pages-heading .square {
   --controls: 36px;
   color: var(--muted);
 }
@@ -2654,14 +2656,19 @@ body.projecting {
     height: 0;
   }
 }
-@media (max-width: 570px) and (max-height: 640px) and (orientation: portrait),
-  (min-width: 571px) and (max-width: 760px) and (max-height: 795px) and (min-height: 541px) {
+/* The demo page has a 16:10 ratio. Reserve the controls and both rows
+   of actions first when the tray would place them below the fold. */
+@media (max-width: 570px) and (max-height: calc(588px + 62.5vw)) and (orientation: portrait),
+  (min-width: 571px) and (max-width: 760px) and (max-height: calc(622px + 62.5vw)) and (min-height: 541px) {
   .export-footer {
     order: -1;
     border: 0;
     border-bottom: 1px solid var(--line);
     padding-block: 7px;
   }
+}
+@media (max-width: 570px) and (max-height: 736px) and (orientation: portrait),
+  (min-width: 571px) and (max-width: 760px) and (max-height: 795px) and (min-height: 541px) {
   #hint {
     display: none;
   }
@@ -4101,12 +4108,6 @@ dialog.pdf-dialog {
     min-height: 32px;
   }
 }
-@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
-  .export-footer #tryQuiz {
-    order: 3;
-    flex-basis: 100%;
-  }
-}
 @media (max-width: 760px) {
   .topbar {
     gap: 0;
@@ -4172,12 +4173,6 @@ dialog.pdf-dialog {
   }
   :root[lang='en'] #camera .icon {
     display: block;
-  }
-}
-@media (max-width: 760px) and (max-height: 800px),
-  (max-height: 540px) and (orientation: landscape) {
-  #tryQuiz {
-    display: none;
   }
 }
 @media (max-height: 540px) and (orientation: landscape) and (min-width: 540px) {
@@ -4606,13 +4601,6 @@ dialog.tools-dialog[open] {
   }
   #app #savedNotice:not(:empty) + .spacer {
     display: none;
-  }
-}
-@media (max-width: 920px) and (orientation: portrait), (max-width: 760px) {
-  .export-footer #tryQuiz {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-self: center;
   }
 }
 @media (max-width: 760px) and (min-height: 541px) {
@@ -5251,5 +5239,1628 @@ dialog.arrange-dialog[open] {
   }
   .arrange-foot {
     margin-top: 6px;
+  }
+}
+
+/* Sheet samples use the real writing surface. Keep the choice legible even
+   when the surrounding desk is dark or the projector is a narrow tablet. */
+dialog.paper-dialog[open] {
+  --sheet-gap: 16px;
+  width: min(744px, 100% - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.paper-dialog .modal-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0;
+}
+.paper-settings,
+.paper-turn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.paper-settings {
+  padding: 8px 26px 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.paper-settings p {
+  font-size: 0.92rem;
+  color: var(--secondary);
+}
+.paper-turn {
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+.paper-turn button {
+  min-height: 34px;
+  gap: 6px;
+  padding-inline: 11px;
+  font-size: 0.89rem;
+  border-radius: 6px;
+}
+.paper-turn .icon {
+  width: 17px;
+}
+.paper-turn button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: var(--floating);
+}
+#paperSamples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sheet-gap);
+  padding: 24px 26px 22px;
+  background: var(--desk);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 20px;
+}
+#paperSamples button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  gap: 10px;
+  font-size: 0.91rem;
+  border-radius: 6px;
+}
+#paperSamples canvas {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1.6;
+  border-radius: 5px;
+  box-shadow: var(--floating);
+}
+.upright #paperSamples canvas {
+  width: 62.5%;
+  aspect-ratio: 0.625;
+}
+#paperSamples button:hover {
+  background: transparent;
+  color: var(--accent);
+}
+#paperSamples button:hover canvas {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+#arrangeCopy {
+  color: var(--accent);
+}
+.arrange-insert button {
+  padding-inline: 10px;
+  gap: 5px;
+}
+@media (max-width: 723px) {
+  .arrange-insert .icon {
+    display: none;
+  }
+  .arrange-dialog .arrange-foot:has(.arrange-insert:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .arrange-insert button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 590px) {
+  dialog.paper-dialog[open] {
+    --sheet-gap: 14px;
+    max-height: calc(100dvh - 16px);
+  }
+  .paper-dialog .modal-head {
+    padding: 12px 12px 0 18px;
+  }
+  .paper-settings {
+    padding: 5px 18px 14px;
+    gap: 8px;
+  }
+  #paperSamples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 18px;
+  }
+  .paper-turn {
+    flex: 1;
+  }
+  .paper-turn button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 368px) {
+  #arrangeCopy {
+    --controls: 32px;
+  }
+  #arrangePin {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  #arrangePin .icon {
+    display: none;
+  }
+  .arrange-count {
+    font-size: 0.82rem;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .paper-settings {
+    padding: 4px 16px 8px;
+  }
+  .paper-dialog .modal-head {
+    padding: 4px 10px 0 16px;
+  }
+  #paperSamples {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px;
+  }
+  #paperSamples button {
+    gap: 5px;
+  }
+  #paperSamples canvas {
+    max-width: 153px;
+  }
+  .upright #paperSamples canvas {
+    max-width: 82px;
+  }
+  .arrange-foot {
+    margin-top: 6px;
+  }
+  .arrange-dialog .arrange-help {
+    display: none;
+  }
+  #arrangeList {
+    min-height: 56px;
+  }
+}
+@media (min-width: 540px) and (max-width: 723px) and (max-height: 480px) {
+  .arrange-dialog .arrange-foot:has(.arrange-insert:not([hidden])) {
+    display: flex;
+  }
+}
+
+/* Keep the picker inside the desk, including in native fullscreen. */
+#teachShelf {
+  position: relative;
+  z-index: 3;
+}
+#shapeToggle {
+  position: relative;
+}
+#shapeToggle::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  right: 4px;
+  border: 2.5px solid transparent;
+  border-right-color: currentColor;
+  border-bottom-color: currentColor;
+}
+#shapeToggle[aria-expanded='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+#shapeMenu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(286px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px;
+  background: var(--paper);
+  box-shadow: var(--elevation);
+  border-radius: 12px;
+}
+#teachShelf #shapeMenu button {
+  min-width: 0;
+  min-height: 59px;
+  padding: 4px;
+  gap: 5px;
+  flex-direction: column;
+  font-size: 0.83rem;
+}
+#shapeMenu button:focus-visible {
+  outline-offset: -3px;
+}
+#teachShelf #shapeMenu .icon {
+  width: 21px;
+  height: 21px;
+}
+@container desk (max-width:565px) {
+  /* Give all five instruments their own row rather than shrinking hit areas. */
+  #teachShelf:has(#inkOptions:not([hidden])) {
+    width: min(398px, 100% - 12px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'tools tools weight'
+      'color history done';
+    gap: 3px 6px;
+    --controls: 36px;
+  }
+  #inkOptions {
+    display: contents;
+  }
+  #inkOptions .instruments {
+    grid-area: tools;
+    justify-content: space-around;
+  }
+  #inkOptions #weight {
+    grid-area: weight;
+    justify-self: center;
+  }
+  #inkOptions #swatches,
+  #inkOptions #inkHint {
+    grid-area: color;
+    justify-content: space-around;
+    border: 0;
+    padding: 0;
+  }
+  #teachShelf #swatches .swatch {
+    width: min(25%, var(--controls));
+  }
+  #teachShelf:has(#inkOptions:not([hidden])) #editHistory {
+    grid-area: history;
+    padding: 0;
+  }
+  #teachShelf:has(#inkOptions:not([hidden])) #endTool {
+    grid-area: done;
+  }
+  #shapeMenu {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-height: 380px) {
+  /* Leave room for the upper controls even with the student view connected. */
+  #shapeMenu {
+    width: min(342px, 100%);
+    bottom: calc(100% + 6px);
+    gap: 2px;
+    padding: 4px;
+  }
+  #teachShelf #shapeMenu button {
+    min-height: 36px;
+    padding-inline: 2px;
+    gap: 4px;
+    flex-direction: row;
+    font-size: 0.8rem;
+  }
+  #teachShelf #shapeMenu .icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* One active answer, with room to read the surrounding worksheet. */
+dialog.recall-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, calc(100% - 30px));
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+/* Hide the teacher's annotated worksheet behind the self-test, including
+   previously opened answers that would remain legible through a blur. */
+.recall-dialog::backdrop {
+  background: #dce8e5;
+  backdrop-filter: none;
+}
+:root[data-theme='dark'] .recall-dialog::backdrop {
+  background: #101619;
+}
+.recall-dialog .modal-head {
+  padding: 10px 16px 10px 24px;
+  gap: 12px;
+}
+.recall-dialog .modal-head h2 {
+  white-space: nowrap;
+}
+.recall-dialog .modal-body {
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#recallTools,
+#recallFoot,
+.recall-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#recallTools {
+  flex: 1;
+  gap: 4px;
+}
+#recallCounter {
+  margin-right: auto;
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+#recallTools button {
+  padding-inline: 11px;
+}
+#recallTools button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--active-bg);
+}
+#recallStage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: min(640px, calc(100dvh - 184px), max(268px, 69vw));
+  min-height: 136px;
+  padding: 18px;
+  background: var(--desk);
+  overflow: hidden;
+}
+#recallCanvas {
+  display: block;
+  width: min(100%, calc(100cqh * var(--sheet-ratio, 1.6)));
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: var(--elevation);
+  border-radius: 4px;
+}
+#recallLoading {
+  color: var(--secondary);
+}
+#recallLoading:empty {
+  display: none;
+}
+#recallFoot {
+  padding: 15px 22px 18px 24px;
+  justify-content: space-between;
+}
+#recallPrompt strong,
+#recallHint {
+  display: block;
+}
+#recallPrompt strong {
+  font-size: 1.05rem;
+}
+#recallHint {
+  font-size: 0.92rem;
+  color: var(--secondary);
+  margin-top: 2px;
+}
+.recall-actions button {
+  min-height: 44px;
+}
+.recall-actions button kbd {
+  color: inherit;
+  border-color: var(--border);
+  background: transparent;
+  line-height: 1.45;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.recall-actions button.primary kbd {
+  background: var(--on-accent);
+  color: var(--accent);
+  border-color: transparent;
+}
+dialog.recall-dialog.recall-finished {
+  width: min(536px, calc(100% - 24px));
+}
+#recallSummary {
+  padding: 4px 24px 22px;
+}
+#recallResult {
+  font-size: 1.18rem;
+  margin: 0 0 4px;
+  color: var(--accent);
+}
+#recallResult:focus,
+#recallPrompt:focus {
+  outline: 0;
+}
+#recallList {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  max-height: min(28dvh, 220px);
+  overflow: auto;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.94rem;
+}
+#recallList dt {
+  color: var(--secondary);
+  font-weight: 600;
+}
+#recallList dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#recallSummary .recall-actions {
+  margin-top: 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#recallRestart {
+  margin-right: auto;
+}
+@media (max-width: 740px), (max-height: 490px) {
+  .recall-actions button kbd,
+  #recallZoom span {
+    display: none;
+  }
+  dialog.recall-dialog[open] {
+    width: min(1040px, calc(100% - 16px));
+    max-height: calc(100dvh - 14px);
+    border-radius: 14px;
+  }
+  .recall-dialog .modal-head {
+    padding: 5px 7px 5px 14px;
+    gap: 7px;
+  }
+  .recall-dialog .modal-head h2 {
+    font-size: 1.1rem;
+  }
+  #recallTools {
+    gap: 0;
+  }
+  #recallTools button {
+    padding-inline: 9px;
+    min-width: 40px;
+    min-height: 40px;
+    gap: 6px;
+  }
+  #recallCounter,
+  #recallTools button {
+    font-size: 0.86rem;
+  }
+  #recallStage {
+    padding: 10px;
+    height: min(calc(100dvh - 140px), max(230px, 68vw));
+  }
+  #recallFoot {
+    padding: 10px 14px;
+  }
+  #recallPrompt strong {
+    font-size: 0.98rem;
+  }
+  #recallHint {
+    font-size: 0.85rem;
+  }
+  .recall-actions {
+    gap: 7px;
+  }
+  .recall-actions button {
+    padding-inline: 12px;
+  }
+  dialog.recall-dialog.recall-finished {
+    width: min(490px, calc(100% - 16px));
+  }
+  #recallSummary {
+    padding: 5px 14px 16px;
+  }
+}
+@media (max-width: 520px) {
+  #recallFoot {
+    align-items: stretch;
+    flex-direction: column;
+    text-align: center;
+    padding-bottom: 14px;
+  }
+  #recallFoot .recall-actions button {
+    flex: 1;
+  }
+  #recallSummary .recall-actions button {
+    flex-grow: 1;
+    padding-inline: 7px;
+  }
+  #recallStage {
+    height: clamp(136px, min(calc(100dvh - 196px), calc(100vw / var(--sheet-ratio, 1.6))), 640px);
+  }
+}
+@media (max-width: 480px) {
+  #recallSummary .recall-actions button {
+    flex: 1 1 0;
+    gap: 5px;
+    font-size: 0.89rem;
+  }
+  #recallSummary #recallRetry {
+    flex-basis: 100%;
+  }
+  #recallRestart {
+    margin: 0;
+  }
+}
+@media (max-width: 380px) {
+  #recallShuffle span {
+    display: none;
+  }
+  #recallSummary .recall-actions button .icon {
+    display: none;
+  }
+}
+@media (max-height: 440px) and (min-width: 521px) {
+  #recallFoot {
+    padding-block: 6px 8px;
+  }
+  #recallStage {
+    height: calc(100dvh - 134px);
+    padding-block: 7px;
+  }
+  #recallSummary .recall-actions {
+    margin-top: 9px;
+  }
+  #recallList {
+    max-height: 20dvh;
+    margin-block: 8px;
+    padding: 8px 12px;
+  }
+}
+
+/* A proof and the controls share the dialog. Phones switch between the two,
+   keeping the download action and file status in reach in either view. */
+.handout-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.export-dialog .export-options {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.export-options #editions {
+  margin-top: 0;
+}
+.export-options #editionHint,
+.export-options > p {
+  line-height: 1.5;
+  font-size: 0.87rem;
+}
+.export-options .choice-heading {
+  gap: 2px;
+  margin-top: 8px;
+}
+.export-options .choice-heading label {
+  font-weight: 680;
+  margin-right: auto;
+}
+.export-options #selectPages {
+  margin-right: 0;
+  padding-right: 4px;
+}
+.export-options .choices:has(> label:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#outCurrent {
+  padding: 0 8px;
+  font-size: 0.88rem;
+  color: var(--accent);
+  min-height: 34px;
+}
+.out-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 9px;
+}
+#outRange {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: var(--paper);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#outRange[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.export-foot #outStatus.out-error {
+  color: var(--danger);
+}
+#outRangeHint,
+#outLayoutHint,
+#outHint {
+  font-size: 0.85rem;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.export-dialog .formats {
+  grid-template-columns: minmax(90px, 2fr) minmax(0, 3fr);
+  padding: 13px 0 0;
+  margin-top: 8px;
+}
+.export-dialog .formats label {
+  min-height: 42px;
+}
+#handoutLayouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+  gap: 8px;
+}
+#handoutLayouts label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  font-weight: 650;
+  color: var(--secondary);
+}
+#handoutLayouts svg {
+  flex: none;
+}
+#handoutLayouts label:hover {
+  background: var(--soft);
+}
+#handoutLayouts input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+#handoutLayouts label:has(:checked) {
+  color: var(--accent);
+  border-color: var(--mark);
+  background: var(--active-bg);
+}
+#handoutLayouts label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+#outLayoutHint {
+  margin-top: 8px;
+}
+#outProof {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--desk);
+  border-radius: 13px;
+  padding: 18px 18px 12px;
+  min-height: 0;
+  min-width: 0;
+  margin: 10px 26px 10px 0;
+}
+#outProof .pdf-sheet {
+  min-height: 0;
+}
+#handoutPreview {
+  position: absolute;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px;
+  box-shadow: var(--elevation);
+}
+#outHint {
+  text-align: center;
+}
+#outIndex {
+  text-align: center;
+  font-size: 0.89rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  min-width: 7ch;
+}
+.export-dialog .export-foot {
+  padding-top: 12px;
+  padding-bottom: 16px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.export-dialog .export-foot .row {
+  margin-top: 0;
+}
+.export-foot .download-row {
+  flex-shrink: 0;
+}
+@media (min-width: 820px) {
+  dialog.export-dialog {
+    width: min(886px, 100% - 36px);
+  }
+  .handout-body {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  }
+  #outPreviewToggle {
+    display: none;
+  }
+}
+@media (max-width: 819px) {
+  .export-dialog:not(.show-proof) #outProof,
+  .export-dialog.show-proof .export-options {
+    display: none;
+  }
+  #outProof {
+    margin: 12px 18px;
+    height: min(60dvh, 520px);
+    max-height: calc(100dvh - 226px);
+  }
+  #outPreviewToggle {
+    margin-right: auto;
+  }
+}
+@media (min-width: 820px), (min-width: 510px) and (max-height: 420px) {
+  .export-dialog .export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+@media (max-width: 819px) and (min-height: 421px), (max-width: 509px) {
+  .export-dialog .export-foot .download-row {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 500px) {
+  .export-options .choices {
+    column-gap: 8px;
+  }
+  .export-options .choices span {
+    display: block;
+    text-align: center;
+  }
+  .export-options .choices input {
+    vertical-align: -3px;
+    margin-right: 4px;
+  }
+  .out-range {
+    gap: 8px;
+  }
+  #handoutLayouts {
+    gap: 6px;
+  }
+  #handoutLayouts label {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.84rem;
+  }
+  #handoutLayouts svg {
+    height: 24px;
+  }
+  .export-dialog .export-foot .download-row {
+    gap: 6px;
+  }
+}
+@media (max-width: 410px) {
+  .export-dialog .export-foot .download-row button {
+    min-width: 0;
+    padding-inline: 3px;
+    font-size: 0.84rem;
+  }
+  .export-dialog .export-foot .download-row #native {
+    flex-grow: 1;
+  }
+  .export-dialog .export-foot .download-row #download {
+    flex-grow: 1.22;
+  }
+}
+@media (max-height: 675px) {
+  .export-dialog .export-options {
+    padding-top: 5px;
+  }
+  .export-dialog .export-foot {
+    padding-block: 8px;
+  }
+  .export-dialog .formats {
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+  .export-options .choice-heading,
+  .export-options #editionHint {
+    margin-top: 4px;
+  }
+  .export-dialog .choices {
+    max-height: min(25dvh, 130px);
+  }
+}
+@media (max-height: 530px) {
+  /* Keep format controls within one swipe even with a full 80-page lesson. */
+  .export-dialog .choices {
+    max-height: 136px;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+  }
+  #outProof {
+    gap: 5px;
+    padding: 9px;
+    margin-block: 5px;
+  }
+}
+@media (max-height: 420px) and (min-width: 510px) {
+  #outProof {
+    flex-direction: row;
+    max-height: calc(100dvh - 130px);
+  }
+  #outProof .pdf-turn {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .export-dialog .export-foot button {
+    padding-inline: 7px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 500px) {
+  .export-dialog .export-options {
+    padding-bottom: 2px;
+  }
+  .export-options #handoutLayouts {
+    margin-top: 5px;
+  }
+  #outLayoutHint {
+    margin-top: 4px;
+    font-size: 0.82rem;
+  }
+  .export-dialog .export-foot .download-row {
+    margin-top: 5px;
+  }
+}
+
+/* Teacher edits on the left, checks exactly what learners will see on the right. */
+dialog.cards-dialog[open] {
+  --card-pad: 24px;
+  display: flex;
+  flex-direction: column;
+  width: min(950px, 100% - 28px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+}
+.cards-dialog .modal-head {
+  padding: 14px calc(var(--card-pad) - 6px) 6px var(--card-pad);
+}
+.cards-dialog .modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+.card-work {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: stretch;
+  gap: 22px;
+  padding: 4px var(--card-pad) 21px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.card-input,
+.card-proof {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card-input > label,
+#cardCaption strong {
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+.card-input input[type='text'],
+#cardPairs {
+  margin: 7px 0;
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--paper);
+}
+#cardTitle {
+  margin-bottom: 16px;
+}
+#cardTitle::placeholder,
+#cardPairs::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#cardPairs {
+  tab-size: 3;
+  min-height: 128px;
+  resize: vertical;
+  flex: 1;
+}
+#cardPairs[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.card-switch,
+.card-submit,
+#cardPaging,
+#cardCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.card-switch label,
+#cardCaption label {
+  min-height: 34px;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  color: var(--secondary);
+  gap: 7px;
+  font-size: 0.9rem;
+}
+.card-switch input,
+#cardCaption input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#cardExample {
+  color: var(--accent);
+  min-height: 34px;
+  padding-inline: 7px;
+}
+#cardInstructions,
+#cardStatus {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+#cardInstructions {
+  margin-top: 4px;
+}
+#cardStatus.mistake {
+  color: var(--danger);
+}
+.card-submit {
+  border-top: 1px solid var(--line);
+  padding: 13px var(--card-pad);
+  column-gap: 16px;
+}
+.card-proof {
+  min-height: 0;
+  gap: 16px;
+  justify-content: center;
+  background: var(--desk);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+#cardPreview {
+  width: 100%;
+  min-height: 0;
+  flex: none;
+  background: white;
+  aspect-ratio: 1.6;
+  box-shadow: var(--elevation);
+  border-radius: 4px;
+}
+#cardPaging {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 650;
+  gap: 12px;
+}
+#cardPaging button {
+  --controls: 34px;
+  background: var(--paper);
+}
+#cardPaging button:enabled:hover {
+  color: var(--accent);
+}
+#paperCards {
+  color: var(--accent);
+  align-self: center;
+  margin: 6px auto 9px;
+}
+#paperCards .icon:last-child {
+  width: 15px;
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .card-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .card-proof {
+    min-height: max-content;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  #cardPreview {
+    max-width: 430px;
+    align-self: center;
+  }
+}
+@media (max-width: 730px), (max-height: 590px) {
+  dialog.cards-dialog[open] {
+    --card-pad: 14px;
+    width: min(886px, 100% - 14px);
+    max-height: calc(100dvh - 12px);
+  }
+  .cards-dialog .modal-head {
+    padding-block: 4px;
+  }
+  .cards-dialog .modal-head h2 {
+    font-size: 1.14rem;
+  }
+  .card-work {
+    padding-bottom: 14px;
+    gap: 12px;
+  }
+  .card-proof {
+    padding: 8px;
+    gap: 8px;
+  }
+  #cardTitle,
+  #cardPairs {
+    font-size: 16px;
+    margin-block: 5px;
+    padding: 6px 10px;
+  }
+  #cardTitle {
+    margin-bottom: 10px;
+  }
+  #cardInstructions,
+  #cardStatus {
+    font-size: 0.85rem;
+  }
+  #cardPairs {
+    min-height: 135px;
+    max-height: 35vh;
+  }
+  .card-submit {
+    padding-block: 9px;
+    gap: 8px;
+  }
+  #cardCreate {
+    font-size: 0.9rem;
+    padding-inline: 11px;
+  }
+  #paperCards {
+    margin-block: 3px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 379px) {
+  .card-submit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #cardStatus {
+    line-height: 1.38;
+  }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .card-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .card-proof {
+    align-self: start;
+  }
+  #cardCaption {
+    flex-wrap: wrap;
+  }
+  #cardCaption label,
+  #cardCaption strong {
+    font-size: 0.83rem;
+  }
+  .card-submit {
+    padding-block: 5px;
+  }
+}
+
+.card-switch {
+  flex-wrap: wrap;
+}
+@media (max-width: 370px) {
+  .card-switch label {
+    font-size: 0.85rem;
+    gap: 5px;
+  }
+}
+
+/* Keep the original sheet in full view. Group the two presentation controls
+   and put the current exercise beside its answer key, rather than in a menu. */
+:root {
+  --desk: #eaf1ef;
+  --grid: #22594b0b;
+  --line: #dae4e1;
+  --soft: #f0f5f3;
+  --floating: 0 2px 4px #0f30231a, 0 1px 1px #0f30230a;
+  --elevation: 0 14px 30px -13px #133d333d, 0 2px 5px #17433714;
+}
+:root[data-theme='dark'] {
+  --desk: #10191c;
+  --grid: #abdbce0b;
+  --line: #314343;
+  --soft: #222f32;
+  --floating: 0 1px 3px #00000036;
+  --elevation: 0 9px 25px #0004;
+}
+.topbar {
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+}
+#workspace:not(.present) {
+  background-size: 32px 32px;
+}
+#stage canvas {
+  border-radius: 4px;
+}
+#teachbar,
+.viewtools,
+#flip,
+#returnLive {
+  box-shadow: var(--floating);
+}
+#addSheet {
+  --controls: 34px;
+  color: var(--accent);
+}
+#addSheet:enabled:hover {
+  background: var(--active-bg);
+}
+#addSheet .icon {
+  width: 18px;
+}
+#clear:not(:hover),
+#remove:not(:hover) {
+  color: var(--muted);
+}
+#firstSheet {
+  background: var(--soft);
+  border: 0;
+  margin-top: 16px;
+  min-height: 46px;
+}
+#firstSheet button {
+  border-radius: 7px;
+}
+#firstSheet .icon {
+  color: var(--accent);
+}
+#saved .page[aria-current='true'] img,
+#current[aria-current='true'] img {
+  outline-color: var(--accent);
+}
+#saved .page[aria-current='true'] small {
+  background: var(--active-bg);
+  color: var(--accent);
+}
+#saved small {
+  line-height: 1.35;
+}
+#viewActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#viewActions button {
+  font-size: 0.9rem;
+  min-height: 39px;
+  padding: 0 3px;
+  gap: 6px;
+  min-width: 0;
+}
+#viewActions .icon {
+  width: 17px;
+  height: 17px;
+}
+#viewActions button:hover:enabled,
+#audience[aria-pressed='true'] {
+  background: var(--active-bg);
+  color: var(--accent);
+  border-color: var(--mark);
+}
+#exerciseRow {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+#exerciseRow button {
+  min-height: 36px;
+  margin: 0;
+  padding-inline: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 640;
+}
+#exerciseRow #tryQuiz {
+  align-self: stretch;
+}
+#exerciseRow #tryQuiz[hidden] + #startRecall {
+  background: var(--active-bg);
+}
+#exerciseRow button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background-color: var(--soft);
+}
+#exerciseRow #tryQuiz[hidden] + #startRecall:hover {
+  color: var(--press);
+}
+#startRecall small {
+  font-weight: 550;
+  font-size: 0.84rem;
+}
+#recallCount:empty {
+  display: none;
+}
+#shareExamples {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#shareExamples label {
+  padding-inline: 4px;
+  line-height: 1.25;
+  text-align: center;
+}
+#castingBar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background-color: var(--paper);
+  padding: 6px var(--pad);
+  --controls: 32px;
+  border-bottom: 1px solid var(--line);
+}
+#castingBar button {
+  font-size: 0.9rem;
+  gap: 6px;
+}
+#screenState {
+  color: var(--muted);
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+#screenState strong {
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#castingBar[data-mode='show'] #screenState,
+#castingBar[data-mode='show'] #screenState strong {
+  color: var(--accent);
+}
+#castingBar[data-mode='hold'] #screenState,
+#castingBar[data-mode='hold'] #screenState strong {
+  color: var(--pencil);
+}
+#screenState span {
+  color: var(--muted);
+  margin-inline-start: 6px;
+}
+#castClose:hover {
+  color: var(--danger);
+}
+#castToggle {
+  min-width: 96px;
+}
+@container desk (max-width: 776px) {
+  #screenState span {
+    display: none;
+  }
+}
+@container desk (max-width: 520px) {
+  #castingBar {
+    padding: 4px 8px;
+  }
+  #castingBar #castToggle {
+    padding-inline: 7px;
+    min-width: 74px;
+    font-size: 0.85rem;
+  }
+  #screenState {
+    gap: 5px;
+    font-size: 0.84rem;
+  }
+}
+@container desk (max-width: 357px) {
+  #screenState .icon,
+  #castToggle .icon {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1199px),
+  (max-height: 540px) and (orientation: landscape) {
+  .pages-heading {
+    gap: 4px;
+  }
+  .pages-heading .square,
+  .pages-heading #arrange {
+    --controls: 31px;
+    min-width: 31px;
+    padding: 0;
+  }
+  .pages-heading #arrange span,
+  #app #savedNotice:not(:empty) ~ #addSheet,
+  :root[lang='en'] #viewActions button .icon,
+  :root[lang='en'] #exerciseRow:has(#tryQuiz:not([hidden])) :is(.answer-chip, .icon) {
+    display: none;
+  }
+  #viewActions,
+  #exerciseRow {
+    gap: 5px;
+  }
+  #viewActions button,
+  #exerciseRow button {
+    font-size: 0.83rem;
+    gap: 4px;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  :root[lang='en'] #viewActions .icon {
+    display: none;
+  }
+  .pages-heading {
+    gap: 3px;
+  }
+  :root[lang='en'] .pages-heading #arrange {
+    padding-inline: 4px;
+  }
+  :root[lang='en'] .pages-heading #arrange span {
+    display: none;
+  }
+  :root[lang='en'] .pages-heading #arrange {
+    min-width: 34px;
+  }
+  #app #savedNotice:not(:empty) ~ #addSheet {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 883px) and (orientation: landscape),
+  (max-height: 540px) and (orientation: landscape) {
+  #viewActions .icon,
+  #exerciseRow:has(#tryQuiz:not([hidden])) :is(.answer-chip, .icon) {
+    display: none;
+  }
+  #viewActions button,
+  #exerciseRow button {
+    min-height: 32px;
+    padding: 0 2px;
+    font-size: 0.81rem;
+  }
+  #app #exerciseRow button {
+    white-space: normal;
+  }
+}
+@media (max-width: 760px) and (min-height: 541px), (max-width: 920px) and (orientation: portrait) {
+  aside .export-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.36fr);
+    column-gap: 6px;
+    row-gap: 7px;
+  }
+  #viewActions {
+    display: contents;
+  }
+  #viewActions button,
+  aside .export-footer #export {
+    min-height: 40px;
+    font-size: 0.89rem;
+    padding-inline: 3px;
+    gap: 5px;
+  }
+  #exerciseRow {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  #exerciseRow button {
+    min-height: 32px;
+  }
+  #exerciseRow:not([hidden]) ~ #viewActions + #export {
+    grid-column: 3;
+  }
+  #hint {
+    grid-row: 3;
+  }
+  #hint[hidden] {
+    display: none;
+  }
+}
+@media (max-width: 429px) {
+  #viewActions .icon,
+  #export .icon {
+    display: none;
+  }
+  .pages-heading {
+    gap: 4px;
+  }
+  #shareExamples label {
+    font-size: 0.83rem;
+  }
+  :root[lang='en'] #viewActions button,
+  :root[lang='en'] aside #export {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 372px) {
+  #viewActions button,
+  aside #export {
+    white-space: normal;
+    font-size: 0.84rem;
+  }
+}
+@media (max-height: 680px) {
+  #castingBar {
+    padding-block: 3px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #app .pages-heading {
+    gap: 1px;
+  }
+  #app #pagesTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  #app #addSheet {
+    --controls: 30px;
+  }
+  #app #exerciseRow button,
+  #app #viewActions button {
+    white-space: normal;
+    line-height: 1.15;
+    min-height: 32px;
+  }
+  #app #exerciseRow button .icon {
+    display: none;
+  }
+  #app #startRecall small {
+    font-size: 0.75rem;
+  }
+}
+
+#audience .short-label {
+  display: none;
+}
+@media (max-height: 540px) and (orientation: landscape),
+  (max-width: 883px) and (orientation: landscape) {
+  :lang(en) :is(#audience, #tryQuiz) .long-label {
+    display: none;
+  }
+  #audience .short-label {
+    display: inline;
+  }
+  :lang(en) #tryQuiz > span:last-child {
+    text-transform: capitalize;
+  }
+}
+#review[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Make the tool library browsable before a teacher knows an action's name. */
+#toolShelves {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 10px 9px;
+  flex: none;
+  padding-block-end: 6px;
+  border-bottom: 1px solid var(--line);
+}
+#toolShelves button {
+  position: relative;
+  min-width: 0;
+  min-height: 34px;
+  color: var(--secondary);
+  background: transparent;
+  font-size: 0.93rem;
+  font-weight: 560;
+  padding: 0 3px;
+}
+#toolShelves button:hover {
+  background: var(--soft);
+}
+#toolShelves button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+#toolShelves button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+@media (max-width: 425px) {
+  #toolShelves {
+    margin-inline: 8px;
+    gap: 1px;
+  }
+  #toolShelves button {
+    font-size: 0.87rem;
+  }
+}
+@media (max-height: 410px) {
+  #toolShelves {
+    margin-bottom: 4px;
+  }
+  #toolShelves button {
+    min-height: 28px;
+  }
+  .tools-dialog .tool-search {
+    margin-bottom: 3px;
+  }
+  #toolList:not([hidden]) {
+    min-height: 66px;
+  }
+}
+
+#cardShortcut,
+#addSheet span {
+  display: none;
+}
+@media (max-width: 760px) and (min-height: 541px), (max-width: 920px) and (orientation: portrait) {
+  .pages-heading #cardShortcut,
+  .pages-heading #addSheet {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    padding-inline: 6px;
+    font-size: 0.9rem;
+    color: var(--accent);
+    gap: 4px;
+    min-height: 36px;
+  }
+  #addSheet span {
+    display: inline;
+  }
+  #savedNotice:not(:empty) ~ #cardShortcut,
+  #savedNotice:not(:empty) ~ #addSheet span {
+    display: none;
+  }
+  #app .pages-heading #arrange {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 389px) {
+  :lang(en) .pages-heading #arrange span,
+  #cardShortcut .icon {
+    display: none;
+  }
+}
+@media (max-width: 352px) {
+  #app .pages-heading #arrange span,
+  #addSheet span {
+    display: none;
   }
 }
